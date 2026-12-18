@@ -6,7 +6,9 @@ set -euo pipefail
 # 2. Strict SHA256SUMS bijection (every file in every bundle listed & verified)
 # 3. Immutability of gx10-0.80.0/ data files against origin/main (fail-closed if ref missing)
 # 4. Strict pinned version anchor (^apr=apr 0\.80\.0 ) and exact apr_bin_sha256
-# 5. Structured receipt verdict/exit-code consistency for all *-real/*.md receipts
+# 5. Structured receipt verdict/exit-code schema for EVERY bundle dir except legacy gx10-0.80.0
+# 6. Mechanical re-derivation of raw/*.stats from raw/*.smaps + raw/*.out (anon <= rss)
+# 7. Mechanical re-derivation of measured-summary-table.md cells from raw/*.stats + receipt front-matter
 # Zero-Python, self-testing, anti-vacuous.
 
 PIN_VERSION="0.80.0"
@@ -140,7 +142,6 @@ verify_verdict_schema_file() {
         return 1
     fi
 
-    # Strict verdict <-> exit_code consistency
     case "$verdict" in
         PASS)
             if [ "$exit_code" -ne 0 ]; then
@@ -166,7 +167,7 @@ verify_verdict_schema_file() {
             ;;
         NOT_RUN)
             if [ "$exit_code" -ne -1 ]; then
-                printf 'FAIL: %s verdict=NOT_RUN requires exit_code=-1 (never executed), got %s\n' "$file" "$exit_code" >&2
+                printf 'FAIL: %s verdict=NOT_RUN requires exit_code=-1, got %s\n' "$file" "$exit_code" >&2
                 return 1
             fi
             if ! printf '%s' "$issue_url" | grep -Eq '^https://github\.com/'; then
@@ -184,16 +185,195 @@ verify_verdict_schema_dir() {
     local fail=0
 
     base="$(basename "$dir")"
-    case "$base" in
-        *-real)
-            while IFS= read -r md; do
-                [ "$(basename "$md")" = "README.md" ] && continue
-                if ! verify_verdict_schema_file "$md"; then
-                    fail=1
-                fi
-            done < <(find "$dir" -maxdepth 1 -type f -name '*.md' | sort)
-            ;;
-    esac
+    # Only the immutable legacy gx10-0.80.0 bundle is exempt from front-matter schema
+    if [ "$base" = "gx10-0.80.0" ]; then
+        return 0
+    fi
+
+    while IFS= read -r md; do
+        [ "$(basename "$md")" = "README.md" ] && continue
+        if ! verify_verdict_schema_file "$md"; then
+            fail=1
+        fi
+    done < <(find "$dir" -maxdepth 1 -type f -name '*.md' | sort)
+    return "$fail"
+}
+
+verify_raw_stats_derivation() {
+    local dir="$1"
+    local raw_dir="$dir/raw"
+    local stats=""
+    local stem=""
+    local smaps=""
+    local out=""
+    local derived=""
+    local d_rss=""
+    local d_anon=""
+    local d_min=""
+    local d_samples=""
+    local d_out=""
+    local s_rss=""
+    local s_anon=""
+    local s_min=""
+    local s_samples=""
+    local s_out=""
+    local fail=0
+
+    [ -d "$raw_dir" ] || return 0
+
+    while IFS= read -r stats; do
+        stem="$(basename "$stats" .stats)"
+        smaps="$raw_dir/${stem}.smaps"
+        out="$raw_dir/${stem}.out"
+        if [ ! -f "$smaps" ]; then
+            printf 'FAIL: missing raw smaps for %s: %s\n' "$stats" "$smaps" >&2
+            fail=1
+            continue
+        fi
+        if [ ! -f "$out" ]; then
+            printf 'FAIL: missing raw out for %s: %s\n' "$stats" "$out" >&2
+            fail=1
+            continue
+        fi
+
+        if ! derived="$(awk '
+            BEGIN { mr=0; ma=0; minv=999999999999; n=0; bad=0 }
+            {
+                r=0; a=0; av=0
+                for (i=1; i<=NF; i++) {
+                    if ($i ~ /^rss_kb=/) { sub(/^rss_kb=/, "", $i); r=$i+0 }
+                    if ($i ~ /^anon_kb=/) { sub(/^anon_kb=/, "", $i); a=$i+0 }
+                    if ($i ~ /^mem_avail_kb=/) { sub(/^mem_avail_kb=/, "", $i); av=$i+0 }
+                }
+                if (a > r) { bad=1 }
+                if (r > mr) mr=r
+                if (a > ma) ma=a
+                if (av > 0 && av < minv) minv=av
+                n++
+            }
+            END {
+                if (bad) exit 1
+                if (minv == 999999999999) minv=0
+                printf "%d %d %d %d\n", mr, ma, minv, n
+            }
+        ' "$smaps")"; then
+            printf 'FAIL: anon_kb > rss_kb violation in %s\n' "$smaps" >&2
+            fail=1
+            continue
+        fi
+
+        read -r d_rss d_anon d_min d_samples <<< "$derived"
+        d_out="$(wc -c < "$out" | awk '{print $1}')"
+
+        s_rss="$(awk -F= '/^max_smaps_rss_kb=/ {print $2}' "$stats")"
+        s_anon="$(awk -F= '/^max_smaps_anon_kb=/ {print $2}' "$stats")"
+        s_min="$(awk -F= '/^min_mem_avail_kb=/ {print $2}' "$stats")"
+        s_samples="$(awk -F= '/^samples=/ {print $2}' "$stats")"
+        s_out="$(awk -F= '/^out_bytes=/ {print $2}' "$stats")"
+
+        if [ "$d_rss" != "$s_rss" ] || [ "$d_anon" != "$s_anon" ] || [ "$d_min" != "$s_min" ] || \
+           [ "$d_samples" != "$s_samples" ] || [ "$d_out" != "$s_out" ]; then
+            printf 'FAIL: %s disagrees with raw smaps/out (derived rss=%s anon=%s min=%s n=%s out=%s vs stats %s %s %s %s %s)\n' \
+                "$stats" "$d_rss" "$d_anon" "$d_min" "$d_samples" "$d_out" \
+                "$s_rss" "$s_anon" "$s_min" "$s_samples" "$s_out" >&2
+            fail=1
+        fi
+    done < <(find "$raw_dir" -maxdepth 1 -type f -name '*.stats' | sort)
+
+    return "$fail"
+}
+
+format_mem_kb() {
+    local kb="$1"
+    awk -v k="$kb" 'BEGIN {
+        if (k >= 1048576) {
+            printf "%.2f GiB", k / 1048576.0
+        } else {
+            printf "%.2f MiB", k / 1024.0
+        }
+    }'
+}
+
+verify_summary_row() {
+    local dir="$1"
+    local table="$2"
+    local row_pat="$3"
+    local stats_name="$4"
+    local receipt_md="$5"
+    local stats="$dir/raw/${stats_name}.stats"
+    local receipt="$dir/${receipt_md}"
+    local row=""
+    local s_rc=""
+    local s_ms=""
+    local s_rss=""
+    local s_min=""
+    local r_verdict=""
+    local r_rc=""
+    local exp_sec=""
+    local exp_rss=""
+    local exp_min=""
+
+    [ -f "$stats" ] && [ -f "$receipt" ] || {
+        printf 'FAIL: missing stats %s or receipt %s for summary cross-check\n' "$stats" "$receipt" >&2
+        return 1
+    }
+
+    row="$(grep -F "$row_pat" "$table" | head -n 1 || true)"
+    if [ -z "$row" ]; then
+        printf 'FAIL: summary table %s missing expected row "%s"\n' "$table" "$row_pat" >&2
+        return 1
+    fi
+
+    s_rc="$(awk -F= '/^exit_code=/ {print $2}' "$stats")"
+    s_ms="$(awk -F= '/^elapsed_ms=/ {print $2}' "$stats")"
+    s_rss="$(awk -F= '/^max_smaps_rss_kb=/ {print $2}' "$stats")"
+    s_min="$(awk -F= '/^min_mem_avail_kb=/ {print $2}' "$stats")"
+
+    r_verdict="$(awk '/^verdict:[[:space:]]*/ {sub(/^verdict:[[:space:]]*/, ""); print; exit}' "$receipt")"
+    r_rc="$(awk '/^exit_code:[[:space:]]*/ {sub(/^exit_code:[[:space:]]*/, ""); print; exit}' "$receipt")"
+
+    if [ "$s_rc" != "$r_rc" ]; then
+        printf 'FAIL: %s exit_code=%s disagrees with %s exit_code=%s\n' "$stats" "$s_rc" "$receipt" "$r_rc" >&2
+        return 1
+    fi
+
+    exp_sec="$(awk -v ms="$s_ms" 'BEGIN { printf "%.2f s", ms / 1000.0 }')"
+    exp_rss="$(format_mem_kb "$s_rss")"
+    exp_min="$(awk -v k="$s_min" 'BEGIN { printf "%.2f GiB", k / 1048576.0 }')"
+
+    if ! printf '%s\n' "$row" | grep -Fq "| \`$r_verdict\` | \`$r_rc\` | \`$exp_sec\` |"; then
+        printf 'FAIL: summary row "%s" verdict/rc/wall does not match (%s, rc=%s, %s)\n' "$row_pat" "$r_verdict" "$r_rc" "$exp_sec" >&2
+        return 1
+    fi
+    if ! printf '%s\n' "$row" | grep -Fq "$exp_rss"; then
+        printf 'FAIL: summary row "%s" RSS does not match derived %s\n' "$row_pat" "$exp_rss" >&2
+        return 1
+    fi
+    if ! printf '%s\n' "$row" | grep -Fq "\`$exp_min\`"; then
+        printf 'FAIL: summary row "%s" Min MemAvailable does not match derived %s\n' "$row_pat" "$exp_min" >&2
+        return 1
+    fi
+}
+
+verify_summary_table_derivation() {
+    local dir="$1"
+    local table="$dir/measured-summary-table.md"
+    local fail=0
+
+    [ -f "$table" ] && [ -d "$dir/raw" ] || return 0
+
+    verify_summary_row "$dir" "$table" '`apr inspect "$Q4" --json`' "inspect-ud-q4km" "part2a-inspect-tensors-uma.md" || fail=1
+    verify_summary_row "$dir" "$table" '`apr tensors "$Q4" --limit 20 --json`' "tensors-ud-q4km" "part2a-inspect-tensors-uma.md" || fail=1
+    verify_summary_row "$dir" "$table" '`apr finetune --plan --method qlora --model-size 35B --vram 128`' "finetune-plan" "part2h-finetune-plan.md" || fail=1
+    verify_summary_row "$dir" "$table" '`apr finetune --method qlora --data qlora-tiny.jsonl` (60s)' "finetune-exec" "part2h-finetune-exec.md" || fail=1
+    verify_summary_row "$dir" "$table" '`apr quantize --plan --scheme q4k`' "quantize-plan" "part2i-quantize-plan.md" || fail=1
+    verify_summary_row "$dir" "$table" '`apr quantize "$Q8" --scheme q4k` (180s)' "quantize-exec-q8" "part2i-quantize-exec-q8.md" || fail=1
+    verify_summary_row "$dir" "$table" '`apr run --gpu` (`UD-Q4_K_M`)' "run-cuda" "part2b-run-cuda.md" || fail=1
+    verify_summary_row "$dir" "$table" '`apr run --no-gpu` (`UD-Q4_K_M`, `Q8_0`, `--logprobs`)' "run-cpu" "part2b-run-cpu.md" || fail=1
+    verify_summary_row "$dir" "$table" '`apr eval` (`UD-Q4_K_M` 2-shard)' "eval-cpu" "part2e-eval.md" || fail=1
+    verify_summary_row "$dir" "$table" '`apr serve run` (`UD-Q4_K_M` 2-shard)' "serve-cpu" "part2f-serve-run.md" || fail=1
+    verify_summary_row "$dir" "$table" '`apr bench --no-gpu` (`UD-Q4_K_M` 2-shard)' "bench-cpu" "part2g-bench.md" || fail=1
+
     return "$fail"
 }
 
@@ -248,7 +428,6 @@ check_receipts() {
         return 1
     fi
 
-    # Every top-level bundle directory under $root MUST contain SHA256SUMS
     while IFS= read -r subdir; do
         [ -z "$subdir" ] && continue
         dirs=$((dirs + 1))
@@ -272,6 +451,12 @@ check_receipts() {
             fail=1
         fi
         if ! verify_verdict_schema_dir "$subdir"; then
+            fail=1
+        fi
+        if ! verify_raw_stats_derivation "$subdir"; then
+            fail=1
+        fi
+        if ! verify_summary_table_derivation "$subdir"; then
             fail=1
         fi
     done < <(find "$root" -mindepth 1 -maxdepth 1 -type d | sort)
@@ -318,45 +503,45 @@ run_self_test() {
     fi
 
     # 2. Tampered file rejected
-    mkdir -p "$tmpdir/tampered/r1"
-    printf 'apr=apr %s (0c936fc7e)\n' "$PIN_VERSION" > "$tmpdir/tampered/r1/README.md"
-    printf 'original\n' > "$tmpdir/tampered/r1/data.tsv"
-    write_bundle_sums "$tmpdir/tampered/r1"
-    printf 'tampered\n' > "$tmpdir/tampered/r1/data.tsv"
+    mkdir -p "$tmpdir/tampered/gx10-0.80.0"
+    printf 'apr=apr %s (0c936fc7e)\n' "$PIN_VERSION" > "$tmpdir/tampered/gx10-0.80.0/README.md"
+    printf 'original\n' > "$tmpdir/tampered/gx10-0.80.0/data.tsv"
+    write_bundle_sums "$tmpdir/tampered/gx10-0.80.0"
+    printf 'tampered\n' > "$tmpdir/tampered/gx10-0.80.0/data.tsv"
     if check_receipts "$tmpdir/tampered" "" "" >/dev/null 2>&1; then
         printf 'SELF-TEST FAIL: tampered receipt was not rejected\n' >&2
         rc=1
     fi
 
-    # 3. Bijection: unlisted file in receipt dir rejected
-    mkdir -p "$tmpdir/unlisted/r1"
-    printf 'apr=apr %s (0c936fc7e)\n' "$PIN_VERSION" > "$tmpdir/unlisted/r1/README.md"
-    printf 'ok\n' > "$tmpdir/unlisted/r1/data.tsv"
-    write_bundle_sums "$tmpdir/unlisted/r1"
-    printf 'sneaky\n' > "$tmpdir/unlisted/r1/extra.txt"
+    # 3. Bijection: unlisted file rejected
+    mkdir -p "$tmpdir/unlisted/gx10-0.80.0"
+    printf 'apr=apr %s (0c936fc7e)\n' "$PIN_VERSION" > "$tmpdir/unlisted/gx10-0.80.0/README.md"
+    write_bundle_sums "$tmpdir/unlisted/gx10-0.80.0"
+    printf 'sneaky\n' > "$tmpdir/unlisted/gx10-0.80.0/extra.txt"
     if check_receipts "$tmpdir/unlisted" "" "" >/dev/null 2>&1; then
-        printf 'SELF-TEST FAIL: unlisted file in receipt dir was not rejected\n' >&2
+        printf 'SELF-TEST FAIL: unlisted file was not rejected\n' >&2
         rc=1
     fi
 
-    # 4. Unhashed bundle directory without SHA256SUMS rejected
+    # 4. Unhashed bundle dir rejected
     mkdir -p "$tmpdir/unhashed/fake-cuda"
     printf 'fake\n' > "$tmpdir/unhashed/fake-cuda/run.md"
     if check_receipts "$tmpdir/unhashed" "" "" >/dev/null 2>&1; then
-        printf 'SELF-TEST FAIL: unhashed bundle dir without SHA256SUMS was not rejected\n' >&2
+        printf 'SELF-TEST FAIL: unhashed bundle dir was not rejected\n' >&2
         rc=1
     fi
 
-    # 5. Strict version anchor rejected
-    mkdir -p "$tmpdir/loosever/r1"
-    printf 'Mentions %s loosely\n' "$PIN_VERSION" > "$tmpdir/loosever/r1/README.md"
-    write_bundle_sums "$tmpdir/loosever/r1"
-    if check_receipts "$tmpdir/loosever" "" "" >/dev/null 2>&1; then
-        printf 'SELF-TEST FAIL: loose version string was not rejected\n' >&2
+    # 5. Non--real bundle dir STILL subject to verdict schema
+    mkdir -p "$tmpdir/nonreal/gx10-0.80.0-extra"
+    printf 'apr=apr %s (0c936fc7e)\n' "$PIN_VERSION" > "$tmpdir/nonreal/gx10-0.80.0-extra/README.md"
+    printf 'no front matter\n' > "$tmpdir/nonreal/gx10-0.80.0-extra/run.md"
+    write_bundle_sums "$tmpdir/nonreal/gx10-0.80.0-extra"
+    if check_receipts "$tmpdir/nonreal" "" "" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: non--real bundle dir bypassed verdict schema\n' >&2
         rc=1
     fi
 
-    # 6. Verdict/exit-code contradiction (PASS with exit_code=124) rejected
+    # 6. Verdict/exit-code contradiction rejected
     mkdir -p "$tmpdir/badpass/gx10-0.80.0-real"
     printf 'apr=apr %s (0c936fc7e)\n' "$PIN_VERSION" > "$tmpdir/badpass/gx10-0.80.0-real/README.md"
     printf 'verdict: PASS\nexit_code: 124\ndevice: cpu\napr_bin_sha256: %s\n' "$PIN_APR_BIN_SHA256" \
@@ -378,7 +563,33 @@ run_self_test() {
         rc=1
     fi
 
-    # 8. Immutability: edit + rehash of gx10-0.80.0/ data file vs origin/main rejected
+    # 8. Tampered raw/*.stats vs raw/*.smaps rejected (max_smaps_rss_kb=1)
+    mkdir -p "$tmpdir/badstats/gx10-0.80.0-real/raw"
+    printf 'apr=apr %s (0c936fc7e)\n' "$PIN_VERSION" > "$tmpdir/badstats/gx10-0.80.0-real/README.md"
+    printf '10.0 rss_kb=1000 anon_kb=900 mem_avail_kb=50000\n' > "$tmpdir/badstats/gx10-0.80.0-real/raw/x.smaps"
+    printf 'ok\n' > "$tmpdir/badstats/gx10-0.80.0-real/raw/x.out"
+    printf 'max_smaps_rss_kb=1\nmax_smaps_anon_kb=900\nmin_mem_avail_kb=50000\nsamples=1\nout_bytes=3\n' \
+        > "$tmpdir/badstats/gx10-0.80.0-real/raw/x.stats"
+    write_bundle_sums "$tmpdir/badstats/gx10-0.80.0-real"
+    if check_receipts "$tmpdir/badstats" "" "" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: tampered raw/*.stats was not rejected\n' >&2
+        rc=1
+    fi
+
+    # 9. anon_kb > rss_kb in raw/*.smaps rejected
+    mkdir -p "$tmpdir/badanon/gx10-0.80.0-real/raw"
+    printf 'apr=apr %s (0c936fc7e)\n' "$PIN_VERSION" > "$tmpdir/badanon/gx10-0.80.0-real/README.md"
+    printf '10.0 rss_kb=500 anon_kb=900 mem_avail_kb=50000\n' > "$tmpdir/badanon/gx10-0.80.0-real/raw/x.smaps"
+    printf 'ok\n' > "$tmpdir/badanon/gx10-0.80.0-real/raw/x.out"
+    printf 'max_smaps_rss_kb=500\nmax_smaps_anon_kb=900\nmin_mem_avail_kb=50000\nsamples=1\nout_bytes=3\n' \
+        > "$tmpdir/badanon/gx10-0.80.0-real/raw/x.stats"
+    write_bundle_sums "$tmpdir/badanon/gx10-0.80.0-real"
+    if check_receipts "$tmpdir/badanon" "" "" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: anon_kb > rss_kb was not rejected\n' >&2
+        rc=1
+    fi
+
+    # 10. Immutability + fail-closed missing ref
     mkdir -p "$tmpdir/immut/evidence/receipts/gx10-0.80.0"
     (
         cd "$tmpdir/immut"
@@ -398,22 +609,20 @@ run_self_test() {
         printf 'SELF-TEST FAIL: edited+rehashed legacy receipt was not rejected\n' >&2
         rc=1
     fi
-
-    # 9. Fail-closed when origin/main ref is missing
     if check_receipts "$tmpdir/immut/evidence/receipts" "$tmpdir/immut" "origin/does-not-exist" >/dev/null 2>&1; then
         printf 'SELF-TEST FAIL: missing immutability base ref was not rejected fail-closed\n' >&2
         rc=1
     fi
 
-    # 10. Valid bundle with PASS, FAIL+issue_url, TIMEOUT accepted
-    mkdir -p "$tmpdir/good/gx10-0.80.0-real"
+    # 11. Valid bundle with consistent raw stats/smaps/out accepted
+    mkdir -p "$tmpdir/good/gx10-0.80.0-real/raw"
     printf 'apr=apr %s (0c936fc7e)\n' "$PIN_VERSION" > "$tmpdir/good/gx10-0.80.0-real/README.md"
     printf 'verdict: PASS\nexit_code: 0\ndevice: cpu\napr_bin_sha256: %s\n' "$PIN_APR_BIN_SHA256" \
         > "$tmpdir/good/gx10-0.80.0-real/cpu-run.md"
-    printf 'verdict: FAIL\nexit_code: 8\ndevice: cuda\napr_bin_sha256: %s\nissue_url: https://github.com/paiml/aprender/issues/8079\n' "$PIN_APR_BIN_SHA256" \
-        > "$tmpdir/good/gx10-0.80.0-real/cuda-run.md"
-    printf 'verdict: TIMEOUT\nexit_code: 124\ndevice: cpu\napr_bin_sha256: %s\n' "$PIN_APR_BIN_SHA256" \
-        > "$tmpdir/good/gx10-0.80.0-real/q8-quant.md"
+    printf '10.0 rss_kb=1000 anon_kb=900 mem_avail_kb=50000\n' > "$tmpdir/good/gx10-0.80.0-real/raw/x.smaps"
+    printf 'ok\n' > "$tmpdir/good/gx10-0.80.0-real/raw/x.out"
+    printf 'max_smaps_rss_kb=1000\nmax_smaps_anon_kb=900\nmin_mem_avail_kb=50000\nsamples=1\nout_bytes=3\n' \
+        > "$tmpdir/good/gx10-0.80.0-real/raw/x.stats"
     write_bundle_sums "$tmpdir/good/gx10-0.80.0-real"
     if ! check_receipts "$tmpdir/good" "" "" >/dev/null 2>&1; then
         printf 'SELF-TEST FAIL: valid receipt bundle was rejected\n' >&2

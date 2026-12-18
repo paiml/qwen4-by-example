@@ -1,0 +1,10 @@
+name=run-logprobs
+exit_code=5
+elapsed_ms=1050
+mem_avail_before_kb=119803540
+mem_avail_after_kb=119771480
+min_mem_avail_kb=119776840
+max_smaps_rss_kb=41832
+max_smaps_anon_kb=23804
+samples=1
+out_bytes=75

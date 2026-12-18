@@ -9,7 +9,7 @@ In `aprender =0.80.0`, `apr` exposes both an MCP server (`apr mcp`) for agent-dr
 Because every MCP integration in a Sovereign AI pipeline must be auditable and deterministic:
 1. All CLI verbs referenced in shell recipes (`scripts/recipes/*.sh`) are checked against the pinned `apr 0.80.0` surface by `scripts/ci-check-cli-verbs.sh --self-test`.
 2. Structured tool invocations should always run with `--temperature 0` (greedy decoding) and explicit `--max-tokens` ceilings so tool-call latency and output tokens remain bounded.
-3. Any live `Qwen4-35B-A3B` inference backing an MCP tool server inherits the exact `apr 0.80.0` capability boundary verified in Phase 0 (`evidence/receipts/gx10-0.80.0-real/phase0-capability-matrix.md`): metadata/tensor inspection (`apr inspect`, `apr tensors`) and QLoRA planning (`apr finetune --plan`) are live on `gx10-a5b5`, whereas live `qwen4exp` token generation and `apr serve run` remain `NOT_RUN` pending [paiml/aprender#8079](https://github.com/paiml/aprender/issues/8079), [paiml/aprender#9099](https://github.com/paiml/aprender/issues/9099), and [paiml/aprender#9100](https://github.com/paiml/aprender/issues/9100).
+3. Any live `Qwen4-35B-A3B` inference backing an MCP tool server inherits the exact `apr 0.80.0` capability boundary verified in Phase 0 (`evidence/receipts/gx10-0.80.0-real/phase0-capability-matrix.md`): metadata/tensor inspection (`apr inspect`, `apr tensors`) and QLoRA planning (`apr finetune --plan`) are live on `gx10-a5b5`, whereas live `qwen4exp` token generation and `apr serve run` currently record `FAIL` pending [paiml/aprender#8079](https://github.com/paiml/aprender/issues/8079), [paiml/aprender#9099](https://github.com/paiml/aprender/issues/9099), and [paiml/aprender#9100](https://github.com/paiml/aprender/issues/9100).
 
 ## Command
 
@@ -43,4 +43,4 @@ For live `gx10-a5b5` `apr` verb availability backing MCP calls, see the Phase 0 
 
 ## What this does NOT prove
 
-This chapter proves shell/CLI hygiene of the MCP recipe and documents the fail-closed constrained-decoding contract (`exit 15`) alongside the Phase 0 `apr 0.80.0` capability boundary. It does **not** prove live multi-turn MCP tool-call accuracy or end-to-end agent execution on `Qwen4-35B-A3B` weights at `apr 0.80.0` (`NOT_RUN` pending `#8079`, `#9099`, `#9100`).
+This chapter proves shell/CLI hygiene of the MCP recipe and documents the fail-closed constrained-decoding contract (`exit 15`) alongside the Phase 0 `apr 0.80.0` capability boundary. It does **not** prove live multi-turn MCP tool-call accuracy or end-to-end agent execution on `Qwen4-35B-A3B` weights at `apr 0.80.0` (`FAIL` pending `#8079`, `#9099`, `#9100`).

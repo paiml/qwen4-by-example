@@ -2,7 +2,7 @@
 
 ## What it shows
 
-Honest performance engineering forbids derived, simulated, or single-run cherry-picked throughput numbers. Under the Sovereign Stack profiling mandate, any throughput benchmark (`apr bench`, spec gate `H12: >= 10 tok/s`) or BrickProfiler trace (`cbtop`) must record:
+Honest performance engineering forbids derived, simulated, or single-run cherry-picked throughput numbers. Under the Sovereign Stack profiling mandate, any throughput benchmark (`apr bench`, spec gate `H12`) or BrickProfiler trace (`cbtop`) must record:
 
 1. **Exact hardware and binary identity**: host (`gx10-a5b5`), kernel, `MemTotal` (`119.63 GiB`), `apr` binary absolute path (`/home/noah/.cargo/bin/apr`), version (`apr 0.80.0 (0c936fc7e)`), and `sha256` (`7c6cc229c31c82eec1ef6627d7fa8855165e72792ecbb773e3bd6645d37c99a1`).
 2. **Cache state & distribution**: cold vs warm page cache, per-run timeout (`300 s`), and `min` / `median` / `max` latency percentiles (`--percentiles 50,95,99`).
@@ -54,4 +54,4 @@ error: Validation failed: Failed to create MoE model: Operation 'load_qwen4exp_g
 
 ## What this does NOT prove
 
-This chapter proves that `apr bench` fails closed on incomplete single-shard `qwen4exp` inputs and documents the measurement protocol (timeouts, percentiles, `smaps_rollup`, `PIPESTATUS[0]`). It does **not** report a measured `tok/s` decode or prefill throughput for `Qwen4-35B-A3B` on `gx10-a5b5` at `apr 0.80.0`, because both CPU (`#9099`, `#9100`) and CUDA (`#8079`) execution are `NOT_RUN`.
+This chapter proves that `apr bench` fails closed on incomplete single-shard `qwen4exp` inputs and documents the measurement protocol (timeouts, percentiles, `smaps_rollup`, `PIPESTATUS[0]`). It does **not** report a measured `tok/s` decode or prefill throughput for `Qwen4-35B-A3B` on `gx10-a5b5` at `apr 0.80.0`, because both CPU (`#9099`, `#9100`) and CUDA (`#8079`) execution currently record `FAIL`.

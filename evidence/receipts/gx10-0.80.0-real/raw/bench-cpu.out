@@ -1,0 +1,17 @@
+
+=== APR Benchmark ===
+
+  Model: /home/noah/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf
+  Warmup iterations: 0
+  Measurement iterations: 1
+  Max tokens: 4
+  Prompt: What is 2+2?
+
+Using realizar inference engine
+
+Format: GGUF
+CUDA: Disabled via --no-gpu (CPU mode)
+Loading GGUF model...
+Bench mode: MoE detected (expert_count=256, top-k=8) — routing through forward_qwen3_moe
+Loading MoE GGUF model...
+error: Validation failed: Failed to create MoE model: Operation 'load_qwen4exp_gguf' not supported: missing required tensor per_layer_token_embd.weight

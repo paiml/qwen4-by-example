@@ -56,9 +56,9 @@ check_claims() {
         return 1
     fi
 
-    # 1. ch18 MUST contain an actual {{#include ...measured-summary-table.md...}} directive
-    if ! grep -Eq '\{\{#include[[:space:]]+[^}]*evidence/receipts/gx10-0\.80\.0-real/measured-summary-table\.md' "$ch18"; then
-        printf 'FAIL: %s missing {{#include ...measured-summary-table.md}} directive\n' "$ch18" >&2
+    # 1. ch18 MUST contain an un-commented line-anchored {{#include ...measured-summary-table.md...}} directive
+    if ! grep -Eq '^\{\{#include[[:space:]]+[^}]*evidence/receipts/gx10-0\.80\.0-real/measured-summary-table\.md(:[^}]*)?\}\}[[:space:]]*$' "$ch18"; then
+        printf 'FAIL: %s missing line-anchored {{#include ...measured-summary-table.md}} directive\n' "$ch18" >&2
         fail=1
     fi
 
@@ -90,18 +90,9 @@ check_claims() {
                 fail=1
             fi
         fi
-        # Reject any numeric tok/s or tokens/s claim except spec gate ">= 10 tok/s"
-        if awk '
-            /[0-9]+(\.[0-9]+)?[[:space:]]+(tok\/s|tokens\/s)/ {
-                if ($0 !~ />=[[:space:]]*10[[:space:]]+tok\/s/) {
-                    bad = 1
-                }
-            }
-            END { exit bad }
-        ' "$f"; then
-            :
-        else
-            printf 'FAIL: %s contains unbacked numeric tok/s or tokens/s throughput claim\n' "$f" >&2
+        # Reject ANY numeric tok/s, tokens/s, tok/sec, tokens per second, or t/s claim (zero exemptions)
+        if grep -Eiq '[0-9]+(\.[0-9]+)?[[:space:]]*(tok/s|tokens/s|tok/sec|tokens per second|t/s)\b' "$f"; then
+            printf 'FAIL: %s contains unbacked numeric throughput claim (tok/s / tokens/s / tok/sec / t/s)\n' "$f" >&2
             fail=1
         fi
     done < <(
@@ -158,6 +149,15 @@ run_self_test() {
         rc=1
     fi
 
+    # 1b. Commented-out {{#include}} directive rejected
+    seed_valid_tree "$tmpdir/commentinc"
+    printf '<!-- {{#include ../../../evidence/receipts/gx10-0.80.0-real/measured-summary-table.md:gx10_measured_table}} -->\n' \
+        > "$tmpdir/commentinc/book/src/appendix/ch18-hardware-receipts.md"
+    if check_claims "$tmpdir/commentinc" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: commented-out {{#include}} directive was not rejected\n' >&2
+        rc=1
+    fi
+
     # 2. Drifted README table rejected (9.75 s vs 89.75 s)
     seed_valid_tree "$tmpdir/drift"
     sed 's/89\.75 s/9.75 s/' "$tmpdir/drift/README.md" > "$tmpdir/drift/README.md.tmp"
@@ -175,11 +175,23 @@ run_self_test() {
         rc=1
     fi
 
-    # 4. Unbacked numeric tok/s or tokens/s claim rejected
-    seed_valid_tree "$tmpdir/badtps"
-    printf 'Measured GPU decode on GB10: 142.5 tok/s. CPU: 55.0 tokens/s.\n' > "$tmpdir/badtps/book/src/ch16.md"
-    if check_claims "$tmpdir/badtps" >/dev/null 2>&1; then
-        printf 'SELF-TEST FAIL: unbacked tok/s / tokens/s claim was not rejected\n' >&2
+    # 4. Unbacked numeric tok/s, tok/sec, tokens per second, t/s claims rejected (zero exemptions)
+    seed_valid_tree "$tmpdir/badtps1"
+    printf 'Measured GPU decode: 142.5tok/s.\n' > "$tmpdir/badtps1/book/src/ch16.md"
+    if check_claims "$tmpdir/badtps1" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: 142.5tok/s claim was not rejected\n' >&2
+        rc=1
+    fi
+    seed_valid_tree "$tmpdir/badtps2"
+    printf 'Measured CPU decode: 55 tokens per second.\n' > "$tmpdir/badtps2/book/src/ch16.md"
+    if check_claims "$tmpdir/badtps2" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: tokens per second claim was not rejected\n' >&2
+        rc=1
+    fi
+    seed_valid_tree "$tmpdir/badtps3"
+    printf 'Throughput: 80 tok/sec or 99 t/s.\n' > "$tmpdir/badtps3/book/src/ch16.md"
+    if check_claims "$tmpdir/badtps3" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: tok/sec / t/s claim was not rejected\n' >&2
         rc=1
     fi
 

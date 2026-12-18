@@ -1,0 +1,10 @@
+name=serve-cpu
+exit_code=6
+elapsed_ms=6380
+mem_avail_before_kb=119900044
+mem_avail_after_kb=119870152
+min_mem_avail_kb=119828724
+max_smaps_rss_kb=23031832
+max_smaps_anon_kb=5676
+samples=6
+out_bytes=507

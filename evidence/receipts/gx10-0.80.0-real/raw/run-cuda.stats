@@ -1,0 +1,10 @@
+name=run-cuda
+exit_code=8
+elapsed_ms=1070
+mem_avail_before_kb=119948036
+mem_avail_after_kb=119864076
+min_mem_avail_kb=119886188
+max_smaps_rss_kb=17164
+max_smaps_anon_kb=5152
+samples=1
+out_bytes=244
