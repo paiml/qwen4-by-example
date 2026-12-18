@@ -33,6 +33,7 @@ description: |
   FALSIFY-Q4BE-004: Any CI script fails --self-test, bash -n, shellcheck, or bashrs lint (bound: ci.yml#shell-and-book + ci.yml#sovereign-stack-gates)
   FALSIFY-Q4BE-005: pmat comply check fails (bound: ci.yml#sovereign-stack-gates/Enforce pmat comply)
   FALSIFY-Q4BE-006: Any placeholder text (TODO/TBD/WIP) appears in book/src (bound: ci.yml#shell-and-book/Run self-testing CI checkers)
+  FALSIFY-Q4BE-007: Any example stdout drifts from tests/golden/*.stdout or breaks bijection (bound: ci.yml#rust-and-coverage/Unit & integration tests)
 
 invariants:
   structure:
@@ -85,6 +86,11 @@ falsification:
   - id: FALSIFY-Q4BE-006
     condition: "Placeholder text (TODO/TBD/WIP) appears in book/src"
     ci_binding: ".github/workflows/ci.yml#shell-and-book/Run self-testing CI checkers"
+    severity: P0
+    action: reject_push
+  - id: FALSIFY-Q4BE-007
+    condition: "Any example stdout drifts from tests/golden/*.stdout or breaks bijection"
+    ci_binding: ".github/workflows/ci.yml#rust-and-coverage/Unit & integration tests (including golden bijection)"
     severity: P0
     action: reject_push
   - id: FALSIFY-Q4BE-008
