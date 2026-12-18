@@ -1,0 +1,70 @@
+metadata:
+  version: "1.0.0"
+  created: "2026-12-18"
+  author: PAIML Engineering
+  registry: true
+  references:
+    - "book/book.toml"
+    - "Cargo.toml"
+  description: >
+    qwen4-by-example: Provable contract for the Qwen4 by Example mdBook, runnable examples,
+    hermetic CI gates, and Sovereign Stack quality enforcement.
+  contract: qwen4-by-example
+  status: enforced
+  title: "Qwen4 by Example Build and Verification Contract"
+  tool: mdbook
+  mdbook_version: "0.5.2"
+  source: book/
+  config: book/book.toml
+  summary: book/src/SUMMARY.md
+  output: book/book/
+  deploy: GitHub Pages via actions/deploy-pages@v4
+  workflow: .github/workflows/ci.yml
+
+description: |
+  Provable contract for paiml/qwen4-by-example.
+
+  FALSIFY-Q4BE-001: mdbook build book exits non-zero
+  FALSIFY-Q4BE-002: Any {{#include}} directive targets a missing file or empty anchor
+  FALSIFY-Q4BE-003: Crate library line coverage drops below 100%
+  FALSIFY-Q4BE-004: Any CI script fails --self-test, bash -n, shellcheck, or bashrs lint
+  FALSIFY-Q4BE-005: pmat comply check fails
+  FALSIFY-Q4BE-006: Any placeholder text (TODO/TBD/WIP) appears in book/src
+
+invariants:
+  structure:
+    - "book/book.toml exists next to book/ output and is valid TOML"
+    - "book/src/SUMMARY.md exists and every referenced markdown file exists on disk"
+    - "contracts/qwen4-by-example-v1.yaml passes pv validate"
+    - ".github/workflows/ci.yml enforces Sovereign Stack gates"
+
+  quality:
+    - "cargo test --locked passes with zero warnings"
+    - "cargo llvm-cov --lib --fail-under-lines 100 passes"
+    - "pmat comply check exits 0"
+    - "All scripts under scripts/ pass --self-test, bash -n, shellcheck, and bashrs lint"
+
+preconditions:
+  - "Rust toolchain pinned in rust-toolchain.toml is installed"
+  - "mdbook, pv, pmat, bashrs, shellcheck, and cargo-llvm-cov are available"
+
+postconditions:
+  - "book/book/index.html is generated cleanly"
+  - "All Sovereign Stack quality gates exit 0"
+
+falsification:
+  - condition: "mdbook build book exits non-zero"
+    severity: P0
+    action: reject_push
+  - condition: "Crate library coverage < 100%"
+    severity: P0
+    action: reject_push
+  - condition: "Any scripts/ci-*.sh --self-test fails"
+    severity: P0
+    action: reject_push
+  - condition: "pv validate contracts/qwen4-by-example-v1.yaml fails"
+    severity: P0
+    action: reject_push
+  - condition: "pmat comply check fails"
+    severity: P0
+    action: reject_push

@@ -1,0 +1,24 @@
+[book]
+authors = ["Pragmatic AI Labs <info@paiml.com>"]
+language = "en"
+src = "src"
+title = "Qwen4 by Example — Sovereign Rust Workflows with aprender"
+description = "Falsifiable, runnable mdBook handbook for Qwen4-35B-A3B inference, verification, quantization, fine-tuning, and production operations with paiml/aprender 0.80.0"
+
+[build]
+build-dir = "book"
+create-missing = false
+use-default-preprocessors = true
+
+[output.html]
+default-theme = "rust"
+preferred-dark-theme = "navy"
+git-repository-url = "https://github.com/paiml/qwen4-by-example"
+edit-url-template = "https://github.com/paiml/qwen4-by-example/edit/main/book/{path}"
+site-url = "/qwen4-by-example/"
+
+[output.html.playground]
+editable = false
+copyable = true
+copy-js = true
+runnable = false
