@@ -1,0 +1,27 @@
+[package]
+name = "qwen4-by-example"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.93"
+license = "MIT"
+description = "Sovereign Rust handbook and verified examples for Qwen4-35B-A3B with paiml/aprender"
+repository = "https://github.com/paiml/qwen4-by-example"
+
+[package.metadata.aprender]
+pin_version = "0.80.0"
+
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+
+[profile.dev]
+debug = 0
+
+[profile.test]
+debug = 0

@@ -1,0 +1,138 @@
+name: CI & Sovereign Quality Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_TEST_DEBUG: 0
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  rust-and-coverage:
+    name: Rust Clippy, Tests & 100% Coverage
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.93.0
+          components: rustfmt, clippy, llvm-tools-preview
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@cargo-llvm-cov
+      - uses: taiki-e/install-action@cargo-deny
+      - name: Fetch locked dependencies
+        run: cargo fetch --locked
+      - name: Supply-chain audit (cargo-deny)
+        run: cargo deny check
+      - name: Format check
+        run: cargo fmt --all -- --check
+      - name: Clippy (strict)
+        run: cargo clippy --locked --offline --all-targets -- -D warnings
+      - name: Unit & integration tests
+        run: cargo test --locked --offline
+      - name: Enforce 100% library line coverage
+        run: cargo llvm-cov --locked --offline --lib --fail-under-lines 100
+
+  shell-and-book:
+    name: Shell Hygiene, Self-Testing Gates & mdBook
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install mdBook (pinned)
+        run: |
+          curl -sSL https://github.com/rust-lang/mdBook/releases/download/v0.5.2/mdbook-v0.5.2-x86_64-unknown-linux-gnu.tar.gz \
+            | tar -xz -C "$HOME/.cargo/bin"
+          mdbook --version
+      - name: Shell syntax & shellcheck
+        run: |
+          find scripts -type f -name '*.sh' -exec bash -n {} +
+          find scripts -type f -name '*.sh' -exec shellcheck {} +
+      - name: Run self-testing CI checkers
+        run: |
+          scripts/ci-check-deps.sh --self-test
+          scripts/ci-check-deps.sh
+          scripts/ci-check-includes.sh --self-test
+          scripts/ci-check-includes.sh
+          scripts/ci-check-cli-verbs.sh --self-test
+          scripts/ci-check-receipts.sh --self-test
+      - name: Build mdBook
+        run: mdbook build book
+      - name: Upload GitHub Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: book/book
+
+  sovereign-stack-gates:
+    name: Sovereign Stack (pv, pmat comply, apr test, apr trace)
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.93.0
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@cargo-deny
+      - name: Cache Sovereign Stack CLIs
+        id: cache-sovereign-clis
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/pv
+            ~/.cargo/bin/pmat
+            ~/.cargo/bin/bashrs
+          key: sovereign-clis-${{ runner.os }}-pv0.79.1-pmat3.50.0-bashrs7.6.0
+      - name: Install Sovereign Stack CLIs (pv, pmat, bashrs)
+        if: steps.cache-sovereign-clis.outputs.cache-hit != 'true'
+        run: |
+          command -v pv >/dev/null 2>&1 || cargo install aprender-contracts-cli --locked --version 0.79.1
+          command -v pmat >/dev/null 2>&1 || cargo install pmat --locked --version 3.50.0
+          command -v bashrs >/dev/null 2>&1 || cargo install bashrs --locked --version 7.6.0
+      - name: Refresh advisory DB (cargo-deny)
+        run: cargo deny check advisories
+      - name: Validate provable contracts (pv)
+        run: pv validate contracts/qwen4-by-example-v1.yaml
+      - name: Enforce pmat comply
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pmat comply check --checks CB-060,CB-302,CB-1204,CB-1324,CB-2131,CB-2132,CB-2133,CB-2135,CB-2136,CB-2145
+      - name: Enforce bashrs lint
+        run: find scripts -type f -name '*.sh' -exec bashrs lint --level error {} +
+
+  gate:
+    name: gate
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    needs: [rust-and-coverage, shell-and-book, sovereign-stack-gates]
+    runs-on: ubuntu-latest
+    steps:
+      - name: All Sovereign Stack gates passed
+        run: echo "PASS gate roll-up green"
+
+  deploy-pages:
+    name: Deploy GitHub Pages
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: [gate]
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: "${{ steps.deployment.outputs.page_url }}"
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

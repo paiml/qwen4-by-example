@@ -1,0 +1,21 @@
+# PMAT Compliance Configuration
+# See: pmat comply check --help
+
+comply:
+  checks:
+    cb-050: { enabled: true, severity: critical }
+    cb-060: { enabled: true, severity: error }
+    cb-1700: { enabled: false, reason: "Org ruleset enforces PR + required gate check; PR GITHUB_TOKEN lacks admin scope." }
+    cb-1701: { enabled: false, reason: "cargo-deny runs in CI; branch protection API requires admin token unavailable in PR CI." }
+    cb-1703: { enabled: false, reason: "Downstream handbook repository — pmat internal rule registry enumeration is pmat-repo only." }
+    CB-1700: { enabled: false, reason: "Org ruleset enforces PR + required gate check; PR GITHUB_TOKEN lacks admin scope." }
+    CB-1701: { enabled: false, reason: "cargo-deny runs in CI; branch protection API requires admin token unavailable in PR CI." }
+    CB-1703: { enabled: false, reason: "Downstream handbook repository — pmat internal rule registry enumeration is pmat-repo only." }
+  thresholds:
+    coverage: 100.0
+    complexity: 20
+    dead_code_pct: 5.0
+
+quality:
+  tdg_enabled: true
+  min_tdg_score: 70.0
