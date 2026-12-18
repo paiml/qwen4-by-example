@@ -1,0 +1,4 @@
+layers=4 (3 GDN + 1 QSA)
+tokens_advanced=3
+qsa_kv_len=3
+hc_residual_elems=64

@@ -45,6 +45,15 @@ jobs:
         run: cargo clippy --locked --offline --all-targets -- -D warnings
       - name: Unit & integration tests
         run: cargo test --locked --offline
+      - name: Run examples and diff golden stdout
+        run: |
+          for ex in examples/ch*.rs; do
+            [ -f "$ex" ] || continue
+            name="$(basename "$ex" .rs)"
+            ch="${name%%_*}"
+            cargo run --locked --offline --example "$name" > "/tmp/${ch}.actual"
+            diff -u "tests/golden/${ch}.stdout" "/tmp/${ch}.actual"
+          done
       - name: Enforce 100% library line coverage
         run: cargo llvm-cov --locked --offline --lib --fail-under-lines 100
 

@@ -1,0 +1,5 @@
+variant=Qwen4-35B-A3B
+layers=40 (30 GDN + 10 QSA)
+moe=256/top-8 hc_streams=4 ple_hf_layer=2
+max_context=32768
+seeded_fixture_checksum=0x308eedbcb0e8a9fa
