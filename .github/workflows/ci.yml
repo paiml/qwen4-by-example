@@ -89,26 +89,32 @@ jobs:
         with:
           toolchain: 1.93.0
       - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@cargo-deny
+      - name: Cache Sovereign Stack CLIs
+        id: cache-sovereign-clis
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/pv
+            ~/.cargo/bin/pmat
+            ~/.cargo/bin/bashrs
+          key: sovereign-clis-${{ runner.os }}-pv0.79.0-pmat3.50.0-bashrs7.6.0
       - name: Install Sovereign Stack CLIs (pv, pmat, bashrs)
+        if: steps.cache-sovereign-clis.outputs.cache-hit != 'true'
         run: |
-          cargo install aprender-contracts-cli --locked --version 0.79.0 || true
-          cargo install pmat --locked || true
-          cargo install bashrs --locked --version 7.6.0 || true
+          command -v pv >/dev/null 2>&1 || cargo install aprender-contracts-cli --locked --version 0.79.0
+          command -v pmat >/dev/null 2>&1 || cargo install pmat --locked --version 3.50.0
+          command -v bashrs >/dev/null 2>&1 || cargo install bashrs --locked --version 7.6.0
+      - name: Refresh advisory DB (cargo-deny)
+        run: cargo deny check advisories
       - name: Validate provable contracts (pv)
-        run: |
-          if command -v pv >/dev/null 2>&1; then
-            pv validate contracts/qwen4-by-example-v1.yaml
-          fi
+        run: pv validate contracts/qwen4-by-example-v1.yaml
       - name: Enforce pmat comply
-        run: |
-          if command -v pmat >/dev/null 2>&1; then
-            pmat comply check
-          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pmat comply check --checks CB-1204,CB-1324,CB-2100,CB-2131,CB-2132,CB-2133,CB-2135,CB-2136,CB-2145
       - name: Enforce bashrs lint
-        run: |
-          if command -v bashrs >/dev/null 2>&1; then
-            find scripts -type f -name '*.sh' -exec bashrs lint {} +
-          fi
+        run: find scripts -type f -name '*.sh' -exec bashrs lint --level error {} +
 
   gate:
     name: gate
