@@ -49,4 +49,4 @@ error: Validation failed: Failed to parse GGUF: Operation 'load_qwen4exp_gguf' n
 
 ## What this does NOT prove
 
-This chapter proves that `apr eval` enforces the `qwen4exp` tensor completeness check before computing perplexity and documents the exact licensed smoke-check corpus (`evidence/prompts/perplexity-slice.txt`). It does **not** report a measured perplexity score or Chrome trace on `Qwen4-35B-A3B` at `apr 0.80.0`, because multi-shard `qwen4exp` loading in `apr eval` is `NOT_RUN` pending [paiml/aprender#9100](https://github.com/paiml/aprender/issues/9100).
+This chapter proves that `apr eval` enforces the `qwen4exp` tensor completeness check before computing perplexity and documents the exact licensed smoke-check corpus (`evidence/prompts/perplexity-slice.txt`). It does **not** report a measured perplexity score or Chrome trace on `Qwen4-35B-A3B` at `apr 0.80.0`, because multi-shard `qwen4exp` loading in `apr eval` currently records `FAIL` (`rc=5`) pending [paiml/aprender#9100](https://github.com/paiml/aprender/issues/9100).

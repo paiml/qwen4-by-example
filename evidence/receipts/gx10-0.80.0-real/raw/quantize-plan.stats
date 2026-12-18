@@ -1,0 +1,10 @@
+name=quantize-plan
+exit_code=0
+elapsed_ms=1040
+mem_avail_before_kb=119208920
+mem_avail_after_kb=119221548
+min_mem_avail_kb=119144640
+max_smaps_rss_kb=17240
+max_smaps_anon_kb=5164
+samples=1
+out_bytes=2013

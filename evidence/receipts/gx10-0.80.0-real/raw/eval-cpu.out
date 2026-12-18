@@ -1,0 +1,12 @@
+
+=== APR Evaluation ===
+
+  Model: /home/noah/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf
+  Dataset: Custom
+  Max tokens: 16
+  PPL threshold: 20
+
+  Device: cpu
+
+Loading GGUF model (realizar)...
+error: Validation failed: Failed to parse GGUF: Operation 'load_qwen4exp_gguf' not supported: missing required tensor per_layer_token_embd.weight

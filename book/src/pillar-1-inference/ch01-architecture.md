@@ -54,4 +54,4 @@ Exact stdout verified on every commit by `tests/golden.rs` (`tests/golden/ch01.s
 
 ## What this does NOT prove
 
-This chapter proves only the structural layer topology (`30 GDN + 10 QSA = 40L`), crate API wiring, and offline deterministic fixture execution at `aprender =0.80.0`. It does **not** load the 35B GGUF weights, does **not** prove GPU/CUDA forward-pass execution (currently `NOT_RUN` at `apr 0.80.0`, [paiml/aprender#8079](https://github.com/paiml/aprender/issues/8079)), and does **not** measure real token generation latency or end-to-end perplexity on `gx10-a5b5`.
+This chapter proves only the structural layer topology (`30 GDN + 10 QSA = 40L` core plus `1` MTP head), crate API wiring, and offline deterministic fixture execution at `aprender =0.80.0`. It does **not** load the 35B GGUF weights, does **not** prove GPU/CUDA forward-pass execution (currently `FAIL` with `rc=8` at `apr 0.80.0`, [paiml/aprender#8079](https://github.com/paiml/aprender/issues/8079)), and does **not** measure real token generation latency or end-to-end perplexity on `gx10-a5b5`.

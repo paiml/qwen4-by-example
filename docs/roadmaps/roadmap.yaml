@@ -65,3 +65,12 @@ roadmap:
       - "Eliminate all unbacked numbers and re-run atomic single-read smaps_rollup sampler with committed raw logs"
       - "Enforce strict PASS/FAIL/TIMEOUT/NOT_RUN verdict-exit_code consistency, pinned apr_bin_sha256, unhashed dir detection, and fail-closed immutability"
       - "Diff README.md table against measured-summary-table.md, reject unbacked tok/s, run ci-check-cli-verbs.sh for real, and fix ci.yml gate bypass"
+  - id: Q4BE-008
+    title: "PR-8: Close final 6 Claude Fable 5.2 items (stats/table re-derivation, all-bundle schema, raw transcripts)"
+    status: completed
+    priority: critical
+    tags: ["kind:code", "audit", "receipts"]
+    acceptance_criteria:
+      - "Re-derive raw/*.stats from raw/*.smaps and measured-summary-table.md cells from raw/*.stats + receipt front-matter in ci-check-receipts.sh"
+      - "Apply verdict schema to every non-legacy bundle dir under evidence/receipts/"
+      - "Anchor ch18 {{#include}} check to line start, widen tok/s ban with zero exemptions, remove stale NOT_RUN prose, commit raw/*.out + finetune-exec raw logs"

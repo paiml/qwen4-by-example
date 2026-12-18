@@ -51,4 +51,4 @@ error: Model load failed: Failed to build quantized model: Operation 'load_qwen4
 
 ## What this does NOT prove
 
-This chapter proves that `apr serve run` validates the `qwen4exp` tensor contract before binding traffic and fails closed with an actionable missing-tensor diagnostic (`rc=6`) on split shards at `apr 0.80.0`. It does **not** prove live HTTP `/v1/chat/completions` streaming, SSE latency, or concurrent request throughput on `Qwen4-35B-A3B`, all of which remain `NOT_RUN` pending [paiml/aprender#9100](https://github.com/paiml/aprender/issues/9100) and [paiml/aprender#8079](https://github.com/paiml/aprender/issues/8079).
+This chapter proves that `apr serve run` validates the `qwen4exp` tensor contract before binding traffic and fails closed with an actionable missing-tensor diagnostic (`rc=6`) on split shards at `apr 0.80.0`. It does **not** prove live HTTP `/v1/chat/completions` streaming, SSE latency, or concurrent request throughput on `Qwen4-35B-A3B`, all of which currently `FAIL` pending [paiml/aprender#9100](https://github.com/paiml/aprender/issues/9100) and [paiml/aprender#8079](https://github.com/paiml/aprender/issues/8079).

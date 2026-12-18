@@ -1,0 +1,178 @@
+{
+  "file": "/home/noah/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+  "format_version": "GGUF v3",
+  "tensor_count": 911,
+  "total_size_bytes": 23653322240,
+  "tensors": [
+    {
+      "name": "blk.0.ffn_gate_inp.weight",
+      "shape": [
+        2048,
+        256
+      ],
+      "dtype": "F32",
+      "size_bytes": 2097152
+    },
+    {
+      "name": "blk.0.ffn_gate_inp_shexp.weight",
+      "shape": [
+        2048
+      ],
+      "dtype": "F32",
+      "size_bytes": 8192
+    },
+    {
+      "name": "blk.0.hc_attn_down_inject.weight",
+      "shape": [
+        8192,
+        260
+      ],
+      "dtype": "Q8_0",
+      "size_bytes": 2263040
+    },
+    {
+      "name": "blk.0.hc_attn_norm.weight",
+      "shape": [
+        8192
+      ],
+      "dtype": "F32",
+      "size_bytes": 32768
+    },
+    {
+      "name": "blk.0.hc_ffn_down_inject.weight",
+      "shape": [
+        8192,
+        260
+      ],
+      "dtype": "Q8_0",
+      "size_bytes": 2263040
+    },
+    {
+      "name": "blk.0.hc_ffn_norm.weight",
+      "shape": [
+        8192
+      ],
+      "dtype": "F32",
+      "size_bytes": 32768
+    },
+    {
+      "name": "blk.0.ssm_a",
+      "shape": [
+        32
+      ],
+      "dtype": "F32",
+      "size_bytes": 128
+    },
+    {
+      "name": "blk.0.ssm_beta_alpha.weight",
+      "shape": [
+        2048,
+        64
+      ],
+      "dtype": "Q8_0",
+      "size_bytes": 139264
+    },
+    {
+      "name": "blk.0.ssm_conv1d.weight",
+      "shape": [
+        4,
+        8192
+      ],
+      "dtype": "F32",
+      "size_bytes": 131072
+    },
+    {
+      "name": "blk.0.ssm_dt.bias",
+      "shape": [
+        32
+      ],
+      "dtype": "F32",
+      "size_bytes": 128
+    },
+    {
+      "name": "blk.0.ssm_norm.weight",
+      "shape": [
+        128
+      ],
+      "dtype": "F32",
+      "size_bytes": 512
+    },
+    {
+      "name": "blk.1.ffn_gate_inp.weight",
+      "shape": [
+        2048,
+        256
+      ],
+      "dtype": "F32",
+      "size_bytes": 2097152
+    },
+    {
+      "name": "blk.1.ffn_gate_inp_shexp.weight",
+      "shape": [
+        2048
+      ],
+      "dtype": "F32",
+      "size_bytes": 8192
+    },
+    {
+      "name": "blk.1.hc_attn_down_inject.weight",
+      "shape": [
+        8192,
+        260
+      ],
+      "dtype": "Q8_0",
+      "size_bytes": 2263040
+    },
+    {
+      "name": "blk.1.hc_attn_norm.weight",
+      "shape": [
+        8192
+      ],
+      "dtype": "F32",
+      "size_bytes": 32768
+    },
+    {
+      "name": "blk.1.hc_ffn_down_inject.weight",
+      "shape": [
+        8192,
+        260
+      ],
+      "dtype": "Q8_0",
+      "size_bytes": 2263040
+    },
+    {
+      "name": "blk.1.hc_ffn_norm.weight",
+      "shape": [
+        8192
+      ],
+      "dtype": "F32",
+      "size_bytes": 32768
+    },
+    {
+      "name": "blk.1.ple_conv1d.weight",
+      "shape": [
+        4,
+        8192
+      ],
+      "dtype": "F16",
+      "size_bytes": 65536
+    },
+    {
+      "name": "blk.1.ple_key.weight",
+      "shape": [
+        2048,
+        8192
+      ],
+      "dtype": "BF16",
+      "size_bytes": 33554432
+    },
+    {
+      "name": "blk.1.ple_norm_conv.weight",
+      "shape": [
+        8192
+      ],
+      "dtype": "F32",
+      "size_bytes": 32768
+    }
+  ]
+}
