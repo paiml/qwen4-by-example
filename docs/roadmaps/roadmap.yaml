@@ -4,7 +4,7 @@ github_repo: paiml/qwen4-by-example
 roadmap:
   - id: Q4BE-001
     title: "PR-1: Split deploy-pages.yml, pin SHAs, contract pv lint, repo metadata"
-    status: inprogress
+    status: completed
     priority: high
     tags: ["kind:code", "ci", "pages"]
     acceptance_criteria:
@@ -14,7 +14,7 @@ roadmap:
       - "Record gh repo edit readback receipt and verify live Pages HTTP 200 across all 18 chapters"
   - id: Q4BE-002
     title: "PR-2: Phase 0 gx10 capability matrix + hardened ci-check-receipts.sh"
-    status: planned
+    status: inprogress
     priority: high
     tags: ["kind:measurement", "gx10", "receipts"]
     acceptance_criteria:
