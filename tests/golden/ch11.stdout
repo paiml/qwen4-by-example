@@ -1,0 +1,4 @@
+gx10_gb10_128g_uma=FIT headroom_gib=91
+jetson_orin_nano_8g=REFUSED code=BUDGET-EXCEEDED
+wasm32_browser_4g=REFUSED code=BUDGET-EXCEEDED
+synthetic_fixture_ctx64_bytes=1133056
