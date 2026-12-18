@@ -6,7 +6,7 @@ This chapter documents the HTTP serving architecture of `apr serve run` (OpenAI-
 
 In production deployments, `apr serve run` binds a local or LAN TCP listener (`--host 127.0.0.1 --port 8080`), memory-maps the target GGUF checkpoint, validates all required architecture tensors before opening the HTTP listener, and exposes readiness via `/health` so load balancers and CI smoke harnesses never send traffic to a partially loaded model.
 
-During Phase 0 and Part 2 live verification on `gx10-a5b5` against the staged 2-shard `Qwen4-35B-A3B` `UD-Q4_K_M` checkpoint (`evidence/receipts/gx10-0.80.0-real/part2efg-eval-serve-bench.md`), both `--gpu` and `--no-gpu` invocations of `apr serve run` failed closed during model construction (`rc=6`):
+During Phase 0 and Part 2 live verification on `gx10-a5b5` against the staged 2-shard `Qwen4-35B-A3B` `UD-Q4_K_M` checkpoint (`evidence/receipts/gx10-0.80.0-real/part2f-serve-run.md`), both `--gpu` and `--no-gpu` invocations of `apr serve run` failed closed during model construction (`verdict: FAIL`, `rc=6`):
 
 - `apr serve run` mmap-loaded shard 1 (`911 tensors, 70 metadata entries`).
 - When building the quantized inference model, `apr 0.80.0` invoked single-shard `load_qwen4exp_gguf` (`crates/aprender-serve/src/gguf/qwen4exp_load.rs:1170`) without multi-shard discovery.
@@ -30,7 +30,7 @@ Exact Phase 0 / Part 2 `gx10-a5b5` probe commands (both CPU and GPU modes):
 
 ## Real output
 
-Verbatim `gx10-a5b5` refusal receipt (`verdict: NOT_RUN`, `exit_code: 6`, `evidence/receipts/gx10-0.80.0-real/part2efg-eval-serve-bench.md`):
+Verbatim `gx10-a5b5` failure receipt (`verdict: FAIL`, `exit_code: 6`, `evidence/receipts/gx10-0.80.0-real/part2f-serve-run.md`):
 
 ```text
 === APR Serve ===

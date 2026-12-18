@@ -8,7 +8,7 @@ Honest performance engineering forbids derived, simulated, or single-run cherry-
 2. **Cache state & distribution**: cold vs warm page cache, per-run timeout (`300 s`), and `min` / `median` / `max` latency percentiles (`--percentiles 50,95,99`).
 3. **Real per-brick timings only**: `cbtop --headless` requires `--model-path` and errors out rather than falling back to simulated metrics.
 
-During Phase 0 and Part 2 live verification on `gx10-a5b5` (`evidence/receipts/gx10-0.80.0-real/part2efg-eval-serve-bench.md`), `apr bench` against the 2-shard `Qwen4-35B-A3B` `UD-Q4_K_M` checkpoint failed closed (`verdict: NOT_RUN`, `exit_code: 5` on CPU `--no-gpu`; `rc=124` at 30s probe on default GPU):
+During Phase 0 and Part 2 live verification on `gx10-a5b5` (`evidence/receipts/gx10-0.80.0-real/part2g-bench.md`), `apr bench` against the 2-shard `Qwen4-35B-A3B` `UD-Q4_K_M` checkpoint failed closed (`verdict: FAIL`, `exit_code: 5` on CPU `--no-gpu`; `rc=124` at 30s probe on default GPU):
 
 - `apr bench --no-gpu` detected MoE (`expert_count=256, top-k=8`) and invoked single-shard `load_qwen4exp_gguf` (`crates/aprender-serve/src/gguf/qwen4exp_load.rs:1170`).
 - Because `per_layer_token_embd.weight` resides in shard 2 (`00002-of-00002.gguf`), `apr bench` exited cleanly with `rc=5`: `Validation failed: Failed to create MoE model: Operation 'load_qwen4exp_gguf' not supported: missing required tensor per_layer_token_embd.weight`.
@@ -31,7 +31,7 @@ Exact Phase 0 / Part 2 `gx10-a5b5` probe command:
 
 ## Real output
 
-Verbatim `gx10-a5b5` refusal receipt (`verdict: NOT_RUN`, `exit_code: 5`, `evidence/receipts/gx10-0.80.0-real/part2efg-eval-serve-bench.md`):
+Verbatim `gx10-a5b5` failure receipt (`verdict: FAIL`, `exit_code: 5`, `evidence/receipts/gx10-0.80.0-real/part2g-bench.md`):
 
 ```text
 === APR Benchmark ===

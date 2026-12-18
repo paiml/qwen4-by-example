@@ -1,0 +1,10 @@
+name=tensors-ud-q4km
+exit_code=0
+elapsed_ms=112520
+mem_avail_before_kb=86206304
+mem_avail_after_kb=71306508
+min_mem_avail_kb=28390768
+max_smaps_rss_kb=43537316
+max_smaps_anon_kb=43535864
+samples=97
+out_bytes=3210

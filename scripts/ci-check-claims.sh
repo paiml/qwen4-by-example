@@ -2,10 +2,11 @@
 set -euo pipefail
 
 # Enforce honest, receipt-backed hardware claims across book/src/ and README.md:
-# 1. ch18-hardware-receipts.md MUST include measured-summary-table.md via {{#include}}
-# 2. README.md MUST record 119.63 GiB MemTotal and cite #8079, #9098, #9099, #9100
-# 3. Any mention of 3.10 GiB or 7.11x in book/src or README.md MUST cite #9098
-# 4. Reject fabricated live CUDA tok/s throughput claims
+# 1. ch18-hardware-receipts.md MUST use an actual {{#include ...measured-summary-table.md...}} directive
+# 2. README.md's measured table MUST match evidence/receipts/gx10-0.80.0-real/measured-summary-table.md
+# 3. README.md MUST record 119.63 GiB MemTotal and cite #8079, #9098, #9099, #9100
+# 4. Any mention of 3.10 GiB or 7.11x MUST cite #9098
+# 5. Reject ANY unbacked numeric tok/s or tokens/s throughput claim (only spec gate >= 10 tok/s allowed)
 # Zero-Python, self-testing, anti-vacuous.
 
 safe_cleanup() {
@@ -23,26 +24,49 @@ safe_cleanup() {
     esac
 }
 
+extract_anchor_table_norm() {
+    local file="$1"
+    awk '
+        /ANCHOR: gx10_measured_table/ { f = 1; next }
+        /ANCHOR_END: gx10_measured_table/ { f = 0; next }
+        f && /^\|/ {
+            # Strip markdown links [text](url) -> text and normalize whitespace for exact cell diff
+            line = $0
+            gsub(/\[[^]]+\]\([^)]+\)/, "LINK", line)
+            gsub(/[[:space:]]+/, " ", line)
+            print line
+        }
+    ' "$file"
+}
+
 check_claims() {
     local repo="$1"
     local ch18="$repo/book/src/appendix/ch18-hardware-receipts.md"
     local readme="$repo/README.md"
+    local table_src="$repo/evidence/receipts/gx10-0.80.0-real/measured-summary-table.md"
     local fail=0
     local checked=0
     local f=""
     local issue=""
+    local src_tbl=""
+    local rdm_tbl=""
 
-    if [ ! -f "$ch18" ]; then
-        printf 'FAIL: missing %s\n' "$ch18" >&2
-        return 1
-    fi
-    if [ ! -f "$readme" ]; then
-        printf 'FAIL: missing %s\n' "$readme" >&2
+    if [ ! -f "$ch18" ] || [ ! -f "$readme" ] || [ ! -f "$table_src" ]; then
+        printf 'FAIL: missing required claims file(s) under %s\n' "$repo" >&2
         return 1
     fi
 
-    if ! grep -Fq 'evidence/receipts/gx10-0.80.0-real/measured-summary-table.md' "$ch18"; then
-        printf 'FAIL: %s does not {{#include}} measured-summary-table.md\n' "$ch18" >&2
+    # 1. ch18 MUST contain an actual {{#include ...measured-summary-table.md...}} directive
+    if ! grep -Eq '\{\{#include[[:space:]]+[^}]*evidence/receipts/gx10-0\.80\.0-real/measured-summary-table\.md' "$ch18"; then
+        printf 'FAIL: %s missing {{#include ...measured-summary-table.md}} directive\n' "$ch18" >&2
+        fail=1
+    fi
+
+    # 2. README.md measured table MUST match measured-summary-table.md (no hand-typed drift)
+    src_tbl="$(extract_anchor_table_norm "$table_src")"
+    rdm_tbl="$(extract_anchor_table_norm "$readme")"
+    if [ -z "$src_tbl" ] || [ "$src_tbl" != "$rdm_tbl" ]; then
+        printf 'FAIL: %s measured table drifted from %s\n' "$readme" "$table_src" >&2
         fail=1
     fi
 
@@ -66,8 +90,18 @@ check_claims() {
                 fail=1
             fi
         fi
-        if grep -Eiq 'CUDA.*[0-9]+(\.[0-9]+)?[[:space:]]+tok/s' "$f"; then
-            printf 'FAIL: %s contains prohibited live CUDA tok/s throughput claim\n' "$f" >&2
+        # Reject any numeric tok/s or tokens/s claim except spec gate ">= 10 tok/s"
+        if awk '
+            /[0-9]+(\.[0-9]+)?[[:space:]]+(tok\/s|tokens\/s)/ {
+                if ($0 !~ />=[[:space:]]*10[[:space:]]+tok\/s/) {
+                    bad = 1
+                }
+            }
+            END { exit bad }
+        ' "$f"; then
+            :
+        else
+            printf 'FAIL: %s contains unbacked numeric tok/s or tokens/s throughput claim\n' "$f" >&2
             fail=1
         fi
     done < <(
@@ -87,48 +121,70 @@ check_claims() {
     printf 'PASS: verified receipt-backed claims across %d markdown file(s) in %s\n' "$checked" "$repo"
 }
 
+seed_valid_tree() {
+    local dir="$1"
+    mkdir -p "$dir/book/src/appendix" "$dir/evidence/receipts/gx10-0.80.0-real"
+    cat > "$dir/evidence/receipts/gx10-0.80.0-real/measured-summary-table.md" <<'EOF'
+<!-- ANCHOR: gx10_measured_table -->
+| Verb | Wall Time |
+|---|---:|
+| `apr inspect` | `89.75 s` |
+<!-- ANCHOR_END: gx10_measured_table -->
+EOF
+    cat > "$dir/README.md" <<'EOF'
+119.63 GiB #8079 #9098 #9099 #9100
+<!-- ANCHOR: gx10_measured_table -->
+| Verb | Wall Time |
+|---|---:|
+| `apr inspect` | `89.75 s` |
+<!-- ANCHOR_END: gx10_measured_table -->
+EOF
+    printf '{{#include ../../../evidence/receipts/gx10-0.80.0-real/measured-summary-table.md:gx10_measured_table}}\n' \
+        > "$dir/book/src/appendix/ch18-hardware-receipts.md"
+}
+
 run_self_test() {
     local tmpdir=""
     local rc=0
 
     tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/q4be-clm.XXXXXX")"
 
-    # 1. Missing ch18 include rejected
-    mkdir -p "$tmpdir/noinc/book/src/appendix"
-    printf '119.63 GiB #8079 #9098 #9099 #9100\n' > "$tmpdir/noinc/README.md"
-    printf '# Appendix\nHand typed table\n' > "$tmpdir/noinc/book/src/appendix/ch18-hardware-receipts.md"
+    # 1. Bare path without {{#include}} directive rejected
+    seed_valid_tree "$tmpdir/noinc"
+    printf 'See evidence/receipts/gx10-0.80.0-real/measured-summary-table.md\n' \
+        > "$tmpdir/noinc/book/src/appendix/ch18-hardware-receipts.md"
     if check_claims "$tmpdir/noinc" >/dev/null 2>&1; then
-        printf 'SELF-TEST FAIL: ch18 without measured-summary-table.md include was not rejected\n' >&2
+        printf 'SELF-TEST FAIL: bare path without {{#include}} directive was not rejected\n' >&2
         rc=1
     fi
 
-    # 2. Unlinked 7.11x claim rejected
-    mkdir -p "$tmpdir/badquant/book/src/appendix"
-    printf '119.63 GiB #8079 #9098 #9099 #9100\n' > "$tmpdir/badquant/README.md"
-    printf '{{#include ../../../evidence/receipts/gx10-0.80.0-real/measured-summary-table.md:gx10_measured_table}}\n' \
-        > "$tmpdir/badquant/book/src/appendix/ch18-hardware-receipts.md"
+    # 2. Drifted README table rejected (9.75 s vs 89.75 s)
+    seed_valid_tree "$tmpdir/drift"
+    sed 's/89\.75 s/9.75 s/' "$tmpdir/drift/README.md" > "$tmpdir/drift/README.md.tmp"
+    mv "$tmpdir/drift/README.md.tmp" "$tmpdir/drift/README.md"
+    if check_claims "$tmpdir/drift" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: drifted README table was not rejected\n' >&2
+        rc=1
+    fi
+
+    # 3. Unlinked 7.11x claim rejected
+    seed_valid_tree "$tmpdir/badquant"
     printf 'Achieves 7.11x compression to 3.10 GiB!\n' > "$tmpdir/badquant/book/src/ch10.md"
     if check_claims "$tmpdir/badquant" >/dev/null 2>&1; then
         printf 'SELF-TEST FAIL: unlinked 7.11x claim was not rejected\n' >&2
         rc=1
     fi
 
-    # 3. Fabricated CUDA tok/s claim rejected
-    mkdir -p "$tmpdir/badcuda/book/src/appendix"
-    printf '119.63 GiB #8079 #9098 #9099 #9100\n' > "$tmpdir/badcuda/README.md"
-    printf '{{#include ../../../evidence/receipts/gx10-0.80.0-real/measured-summary-table.md:gx10_measured_table}}\n' \
-        > "$tmpdir/badcuda/book/src/appendix/ch18-hardware-receipts.md"
-    printf 'Measured CUDA throughput: 42.5 tok/s on GB10.\n' > "$tmpdir/badcuda/book/src/ch16.md"
-    if check_claims "$tmpdir/badcuda" >/dev/null 2>&1; then
-        printf 'SELF-TEST FAIL: fabricated CUDA tok/s claim was not rejected\n' >&2
+    # 4. Unbacked numeric tok/s or tokens/s claim rejected
+    seed_valid_tree "$tmpdir/badtps"
+    printf 'Measured GPU decode on GB10: 142.5 tok/s. CPU: 55.0 tokens/s.\n' > "$tmpdir/badtps/book/src/ch16.md"
+    if check_claims "$tmpdir/badtps" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: unbacked tok/s / tokens/s claim was not rejected\n' >&2
         rc=1
     fi
 
-    # 4. Valid tree accepted
-    mkdir -p "$tmpdir/good/book/src/appendix"
-    printf '119.63 GiB #8079 #9098 #9099 #9100\n' > "$tmpdir/good/README.md"
-    printf '{{#include ../../../evidence/receipts/gx10-0.80.0-real/measured-summary-table.md:gx10_measured_table}}\n' \
-        > "$tmpdir/good/book/src/appendix/ch18-hardware-receipts.md"
+    # 5. Valid tree accepted
+    seed_valid_tree "$tmpdir/good"
     if ! check_claims "$tmpdir/good" >/dev/null 2>&1; then
         printf 'SELF-TEST FAIL: valid claims tree was rejected\n' >&2
         rc=1

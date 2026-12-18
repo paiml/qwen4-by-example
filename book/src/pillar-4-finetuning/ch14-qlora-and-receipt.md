@@ -4,10 +4,10 @@
 
 A Sovereign AI fine-tuning run is incomplete without a **cryptographically verifiable training receipt** that records the base model identity, dataset provenance, LoRA hyperparameters (`rank`, `alpha`, target modules), step count, initial/final loss, and finite-gradient verification status. In `aprender-train` (`entrenar::qwen4_receipt`), training receipts are typed Rust structs serialized deterministically so downstream QA gates and auditors can verify what was trained without trusting ad-hoc terminal scrollback.
 
-This chapter pairs Track A's deterministic `entrenar::qwen4_receipt` verification with Track B's honest `gx10-a5b5` execution probe (`evidence/receipts/gx10-0.80.0-real/part2h-finetune-qlora.md`) using the committed, MIT/CC0-1.0 licensed 8-row smoke dataset `evidence/prompts/qlora-tiny.jsonl` (`1,513 B`, `sha256=a599a4575980684f9c0ed903cfca4166fb0e3a682db511cfd13f20ebfa4ee693`):
+This chapter pairs Track A's deterministic `entrenar::qwen4_receipt` verification with Track B's honest `gx10-a5b5` execution probes (`evidence/receipts/gx10-0.80.0-real/part2h-finetune-plan.md` and `part2h-finetune-exec.md`) using the committed, MIT/CC0-1.0 licensed 8-row smoke dataset `evidence/prompts/qlora-tiny.jsonl` (`1,513 B`, `sha256=a599a4575980684f9c0ed903cfca4166fb0e3a682db511cfd13f20ebfa4ee693`):
 
-- **`apr finetune --plan --method qlora --model-size 35B --vram 128` (`PASS`, `rc=0`)**: completes in `1.05 s` (`1,049 ms`), reporting `rank=256`, `alpha=64.0`, `419.4M` trainable parameters (`1.20%`), and `35.12 GB` total memory (`fits in 128.0 GB VRAM`).
-- **Live non-plan `apr finetune "$Q4" --method qlora --data qlora-tiny.jsonl -o ... --epochs 1` (`TIMEOUT`, `rc=124` at 60s budget)**: ran for `63.05 s` inside `systemd-run --user --scope` and reached `17.08 GiB` peak anonymous RSS (`17,914,376 kB`, `52` 1 Hz samples, `min_mem_avail = 88.68 GiB`) while still loading the `22.04 GiB` shard-1 GGUF on CPU. Live 35B weight training is therefore **not** claimed as completed at `apr 0.80.0`.
+- **`apr finetune --plan --method qlora --model-size 35B --vram 128` (`PASS`, `rc=0`, static planner arithmetic)**: completes in `1.03 s` (`1,030 ms`, `3.14 MiB` RSS, `raw/finetune-plan.stats`), reporting `rank=256`, `alpha=64.0`, `419.4M` trainable parameters (`1.20%`), and `35.12 GB` (`32.71 GiB`) planned memory.
+- **Live non-plan `apr finetune "$Q4" --method qlora --data qlora-tiny.jsonl -o ... --epochs 1` (`TIMEOUT`, `rc=124` at 60s budget)**: ran for `63.05 s` inside `systemd-run --user --scope` while still loading the `22.04 GiB` shard-1 GGUF on CPU (`part2h-finetune-exec.md`). Live 35B weight training is therefore **not** claimed as completed at `apr 0.80.0`.
 
 Separating deterministic receipt serialization (Track A) from live hardware execution bounds (Track B) ensures that adapter provenance checks run on every PR in milliseconds while hardware limitations on `35B` full-shard loading remain documented with exact wall-clock and anonymous RSS telemetry rather than hidden behind optimistic estimates.
 
@@ -33,7 +33,7 @@ Track A golden output (`tests/golden/ch14.stdout`):
 {{#include ../../../tests/golden/ch14.stdout}}
 ```
 
-Full live `gx10-a5b5` `apr finetune --plan` (`PASS`, `1.05 s`) and non-plan execution probe (`rc=124`, `17.08 GiB` anon RSS) are committed in `evidence/receipts/gx10-0.80.0-real/part2h-finetune-qlora.md`.
+Full live `gx10-a5b5` `apr finetune --plan` (`PASS`, `1.03 s`) and non-plan execution probe (`TIMEOUT`, `rc=124`) are committed in `evidence/receipts/gx10-0.80.0-real/part2h-finetune-plan.md` and `part2h-finetune-exec.md`.
 
 ## Failure mode
 

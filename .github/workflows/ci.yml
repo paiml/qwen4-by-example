@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   CARGO_TERM_COLOR: always
   CARGO_PROFILE_DEV_DEBUG: 0
@@ -74,6 +78,7 @@ jobs:
           scripts/ci-check-includes.sh --self-test
           scripts/ci-check-includes.sh
           scripts/ci-check-cli-verbs.sh --self-test
+          scripts/ci-check-cli-verbs.sh
           scripts/ci-check-receipts.sh --self-test
           scripts/ci-check-receipts.sh
           scripts/ci-check-chapters.sh --self-test
@@ -124,9 +129,19 @@ jobs:
 
   gate:
     name: gate
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     needs: [rust-and-coverage, shell-and-book, sovereign-stack-gates]
     runs-on: ubuntu-latest
     steps:
-      - name: All Sovereign Stack gates passed
-        run: echo "PASS gate roll-up green"
+      - name: Verify all required jobs succeeded
+        run: |
+          if [ "${{ needs.rust-and-coverage.result }}" != "success" ] || \
+             [ "${{ needs.shell-and-book.result }}" != "success" ] || \
+             [ "${{ needs.sovereign-stack-gates.result }}" != "success" ]; then
+            printf 'FAIL: required job failed (rust=%s, shell=%s, sovereign=%s)\n' \
+              "${{ needs.rust-and-coverage.result }}" \
+              "${{ needs.shell-and-book.result }}" \
+              "${{ needs.sovereign-stack-gates.result }}" >&2
+            exit 1
+          fi
+          echo "PASS gate roll-up green"

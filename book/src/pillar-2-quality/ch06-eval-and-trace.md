@@ -9,7 +9,7 @@ When evaluating a quantized LLM checkpoint, two methodological rules prevent mis
 1. **Distinguish smoke checks from benchmark perplexity**: This repository commits an original, MIT/CC0-1.0 licensed ~3.7 KB text slice (`evidence/prompts/perplexity-slice.txt`, `3,678 bytes`, `sha256=264127f89f91732ded9c3c815041f3e0658f31e1baf540625ac939b6c42774ed`) strictly as a deterministic **smoke-check input** to verify end-to-end execution of `apr eval --dataset custom`. A 3.7 KB slice is never a substitute for a full WikiText-2 or domain-specific benchmark evaluation.
 2. **Verify device dispatch honesty**: On `apr 0.80.0`, passing `--device cuda` to `apr eval` explicitly prints `⚠ --device cuda requested, but perplexity evaluation is CPU-only — running on cpu (--device applies to --task humaneval/mbpp)`. Always record the actual execution device rather than the requested flag.
 
-During Phase 0 and Part 2 live verification on `gx10-a5b5` (`evidence/receipts/gx10-0.80.0-real/part2efg-eval-serve-bench.md`), `apr eval` on `UD-Q4_K_M` shard 1 failed closed (`verdict: NOT_RUN`, `exit_code: 5`) because `apr eval` calls single-shard `load_qwen4exp_gguf` (`crates/aprender-serve/src/gguf/qwen4exp_load.rs:1170`) without loading shard 2 where `per_layer_token_embd.weight` resides. Tracked in [paiml/aprender#9100](https://github.com/paiml/aprender/issues/9100).
+During Phase 0 and Part 2 live verification on `gx10-a5b5` (`evidence/receipts/gx10-0.80.0-real/part2e-eval.md`), `apr eval` on `UD-Q4_K_M` shard 1 failed closed (`verdict: FAIL`, `exit_code: 5`) because `apr eval` calls single-shard `load_qwen4exp_gguf` (`crates/aprender-serve/src/gguf/qwen4exp_load.rs:1170`) without loading shard 2 where `per_layer_token_embd.weight` resides. Tracked in [paiml/aprender#9100](https://github.com/paiml/aprender/issues/9100).
 
 ## Command
 
@@ -28,7 +28,7 @@ Exact Phase 0 / Part 2 `gx10-a5b5` probe command:
 
 ## Real output
 
-Verbatim `gx10-a5b5` refusal receipt (`verdict: NOT_RUN`, `exit_code: 5`, `evidence/receipts/gx10-0.80.0-real/part2efg-eval-serve-bench.md`):
+Verbatim `gx10-a5b5` failure receipt (`verdict: FAIL`, `exit_code: 5`, `evidence/receipts/gx10-0.80.0-real/part2e-eval.md`):
 
 ```text
 === APR Evaluation ===

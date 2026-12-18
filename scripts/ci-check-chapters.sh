@@ -41,7 +41,7 @@ check_chapter_file() {
         fi
     done
 
-    # Check that no required heading is immediately followed by another heading or EOF
+    # Check that no required heading has an empty or HTML-comment-only body
     if awk '
         /^## (What it shows|Command|Real output|Failure mode|What this does NOT prove)$/ {
             if (in_sec && body == 0) { bad = 1 }
@@ -51,7 +51,11 @@ check_chapter_file() {
             if (in_sec && body == 0) { bad = 1 }
             in_sec = 0; next
         }
-        in_sec && /[^[:space:]]/ { body = 1 }
+        {
+            line = $0
+            gsub(/<!--[^>]*-->/, "", line)
+            if (in_sec && line ~ /[^[:space:]]/) { body = 1 }
+        }
         END { if (in_sec && body == 0) bad = 1; exit bad }
     ' "$file"; then
         :
@@ -139,6 +143,18 @@ run_self_test() {
         > "$tmpdir/short/ch01.md"
     if check_chapters "$tmpdir/short" 1 >/dev/null 2>&1; then
         printf 'SELF-TEST FAIL: under-400-word chapter was not rejected\n' >&2
+        rc=1
+    fi
+
+    # 3b. Empty / HTML-comment-only required section rejected
+    mkdir -p "$tmpdir/empty_sec"
+    {
+        printf '# Ch01\n## What it shows\n'
+        make_filler_words 420
+        printf '## Command\ncmd\n## Real output\nout\n## Failure mode\n<!-- comment only -->\n## What this does NOT prove\nscope\n'
+    } > "$tmpdir/empty_sec/ch01.md"
+    if check_chapters "$tmpdir/empty_sec" 1 >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: chapter with HTML-comment-only section was not rejected\n' >&2
         rc=1
     fi
 
