@@ -1,4 +1,4 @@
-//! Chapter 14: QLoRA Planning, Merging & Device-Honesty Receipt Gates.
+//! Chapter 14: `QLoRA` Planning, Merging & Device-Honesty Receipt Gates.
 
 use entrenar::transformer::qwen4_receipt::{
     evaluate_receipt_gates, DeviceVsCpuMetrics, Qwen4BlockReceipt,
