@@ -9,9 +9,9 @@ Unlike uniform dense transformers where every layer exposes identical `q_proj`/`
 1. **Base frozen weights**: ~`17.50 GB` in 4-bit QLoRA representation for a 35B model.
 2. **Trainable LoRA adapter weights**: `419.4M` parameters (`1.20%` of 35B at `rank=256`, `alpha=64.0`), occupying `0.84 GB` in FP16/BF16.
 3. **Optimizer states (AdamW 8-bit / paged FP32)**: `3.36 GB` for momentum and variance buffers on trainable parameters only.
-4. **Activations & gradient checkpointing**: `13.42 GB`, yielding a total planned memory budget of **`35.12 GB`** (`27%` of `128.0 GB` nominal UMA / `29.4%` of `gx10-a5b5`'s `119.63 GiB` usable `MemTotal`).
+4. **Activations & gradient checkpointing**: `13.42 GB`, yielding a total planned memory budget of **`35.12 GB`** (`32.71 GiB`, ~`27.4%` of `128.0 GB` nominal UMA / `27.3%` of `gx10-a5b5`'s `119.63 GiB` usable `MemTotal`).
 
-Track A (`examples/ch12_lora_planning.rs`) computes these adapter counts offline in milliseconds, while Track B verifies the exact `apr finetune --plan` CLI output on `gx10-a5b5` (`verdict: PASS`, `exit_code: 0`, `1.05 s` wall time, `evidence/receipts/gx10-0.80.0-real/part2h-finetune-qlora.md`).
+Track A (`examples/ch12_lora_planning.rs`) computes these adapter counts offline in milliseconds, while Track B verifies the exact `apr finetune --plan` static planner CLI output on `gx10-a5b5` (`verdict: PASS`, `exit_code: 0`, `1.03 s` wall time, `3.14 MiB` RSS, `evidence/receipts/gx10-0.80.0-real/part2h-finetune-plan.md`).
 
 ## Command
 
@@ -49,4 +49,4 @@ Track B `gx10-a5b5` `apr finetune --plan --method qlora --model-size 35B --vram 
 
 ## What this does NOT prove
 
-This chapter proves closed-form QLoRA parameter math in `entrenar_lora` and verifies `apr finetune --plan` execution (`1.05 s`, `rc=0`) on `gx10-a5b5`. It does **not** prove convergence of live gradient descent or completed epoch training on the 35B weights (live non-plan `apr finetune` timed out at `60 s` during single-shard load at `17.08 GiB` anon RSS; see Chapter 14 and `part2h-finetune-qlora.md`).
+This chapter proves closed-form QLoRA parameter math in `entrenar_lora` and verifies `apr finetune --plan` static planner execution (`1.03 s`, `rc=0`) on `gx10-a5b5`. It does **not** prove convergence of live gradient descent or completed epoch training on the 35B weights (live non-plan `apr finetune` timed out at `60 s` during single-shard load; see Chapter 14 and `part2h-finetune-exec.md`).

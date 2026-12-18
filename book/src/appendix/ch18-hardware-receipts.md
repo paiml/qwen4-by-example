@@ -2,7 +2,7 @@
 
 ## What it shows
 
-This appendix is the **single source of truth** for every hardware measurement, capability verdict, and upstream defect link cited anywhere in `paiml/qwen4-by-example`. Zero measured hardware numbers are hand-typed in this chapter: every table, provenance header, SHA-256 manifest, and oracle logit excerpt is pulled directly via `mdBook` `{{#include}}` directives from the committed, integrity-checked receipt bundles under `evidence/receipts/`:
+This appendix is the **single source of truth** for every hardware measurement, capability verdict, and upstream defect link cited anywhere in `paiml/qwen4-by-example`. The live summary table, provenance header, SHA-256 manifests, and oracle logit excerpt below are pulled directly via `mdBook` `{{#include}}` directives from the committed, integrity-checked receipt bundles under `evidence/receipts/`, and `scripts/ci-check-claims.sh` diffs `README.md`'s summary table directly against `measured-summary-table.md` so no hand-copied table cell can drift:
 
 1. **`evidence/receipts/gx10-0.80.0/`** (immutable legacy bundle): initial `gx10-a5b5` inspection JSON, shard sizes, QLoRA plan, `quantize --plan` defect receipt ([paiml/aprender#9098](https://github.com/paiml/aprender/issues/9098)), and `llama.cpp@0a59041a37` P0-A oracle top-10 logit TSVs + full `.f32` SHA-256 manifest. Every non-README data file is enforced byte-identical to `origin/main` by `scripts/ci-check-receipts.sh`.
 2. **`evidence/receipts/gx10-0.80.0-real/`** (live Phase 0 + Part 2 bundle): structured verdict receipts (`verdict`, `exit_code`, `device`, `apr_bin_sha256`, and `issue_url` for every `NOT_RUN`/`FAIL`) executed on `gx10-a5b5` (`119.63 GiB` usable `MemTotal`) using pinned `/home/noah/.cargo/bin/apr` (`apr 0.80.0 (0c936fc7e)`, `sha256=7c6cc229c31c82eec1ef6627d7fa8855165e72792ecbb773e3bd6645d37c99a1`) inside `systemd-run --user --scope` with 1 Hz `/proc/<pid>/smaps_rollup` and `/proc/meminfo` `MemAvailable` sampling.
@@ -11,7 +11,7 @@ This appendix is the **single source of truth** for every hardware measurement, 
 
 Every quantitative hardware claim in this handbook obeys four auditable invariants enforced continuously by `scripts/ci-check-receipts.sh` and `scripts/ci-check-claims.sh`:
 
-- **Zero hand-typed hardware metrics**: The live summary table below is included directly via `{{#include}}` from `evidence/receipts/gx10-0.80.0-real/measured-summary-table.md`, which is itself SHA-256 hashed in `evidence/receipts/gx10-0.80.0-real/SHA256SUMS`.
+- **Single-source summary table**: The live summary table below is included directly via `{{#include}}` from `evidence/receipts/gx10-0.80.0-real/measured-summary-table.md` (hashed in `SHA256SUMS`), and `scripts/ci-check-claims.sh` diffs `README.md`'s table against it on every PR.
 - **Strict bijection & immutability**: Every file in every receipt directory under `evidence/receipts/` must appear in `SHA256SUMS`, and every non-README data file in `evidence/receipts/gx10-0.80.0/` must remain byte-for-byte identical to `origin/main`.
 - **Honest `NOT_RUN` tracking**: When pinned `apr 0.80.0 (0c936fc7e)` refuses a verb or hits a multi-shard or metadata loader defect, the receipt records `verdict: NOT_RUN`, the exact exit code captured via `rc=$?` or `PIPESTATUS[0]`, and the tracked `paiml/aprender` GitHub issue (`#8079`, `#9098`, `#9099`, `#9100`).
 - **Usable UMA honesty**: All memory headroom numbers are measured against `gx10-a5b5`'s actual kernel `MemTotal` of `125,442,992 kB` (`119.63 GiB`) rather than the nominal `128 GiB` sticker figure.
@@ -68,4 +68,4 @@ scripts/ci-check-claims.sh
 
 ## What this does NOT prove
 
-This appendix proves cryptographic integrity, provenance, and verbatim reproduction of every hardware measurement and refusal captured on `gx10-a5b5` at `apr 0.80.0 (0c936fc7e)`. It does **not** prove CUDA execution (`#8079`), live CPU text generation (`#9099`), multi-shard `eval`/`serve`/`bench` (`#9100`), or completed `Q8_0 -> Q4K` conversion (`#9098`), all of which are explicitly and transparently marked `NOT_RUN`.
+This appendix proves **internal consistency** (unsigned in-repo `SHA256SUMS` digest matching, strict bijection, and `origin/main` immutability for legacy data files) and verbatim reproduction of raw `gx10-a5b5` sampler logs and CLI outputs at `apr 0.80.0 (0c936fc7e)`. Unsigned in-repo hashes do **not** establish third-party cryptographic provenance, and this appendix does **not** prove CUDA execution (`#8079`), live CPU text generation (`#9099`), multi-shard `eval`/`serve`/`bench` (`#9100`), or completed `Q8_0 -> Q4K` conversion (`#9098`), all of which are explicitly marked `FAIL` or `TIMEOUT`.

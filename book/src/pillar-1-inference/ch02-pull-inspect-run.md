@@ -6,10 +6,10 @@ This chapter demonstrates the Track B operational workflow for staging `Qwen4-35
 
 On `gx10-a5b5` with pinned `/home/noah/.cargo/bin/apr` (`apr 0.80.0 (0c936fc7e)`, `sha256=7c6cc229c31c82eec1ef6627d7fa8855165e72792ecbb773e3bd6645d37c99a1`), Phase 0 and Part 2 live measurements establish an exact, falsifiable capability boundary:
 
-- **`apr inspect --json` (SUPPORTED, `PASS`, `rc=0`)**: completes on `UD-Q4_K_M` shard 1 (`22.04 GiB`) in `89.75 s` (`89,753 ms`), emitting `14,924 B` of metadata JSON confirming `general.architecture = qwen4exp`, `qwen4exp.context_length = 1048576`, `qwen4exp.expert_count = 256`, `qwen4exp.expert_used_count = 8`, and `911` tensors in shard 1. Peak anonymous RSS reached `43.27 GiB` (`45,368,556 kB`) with `67.88 GiB` minimum host `MemAvailable` (`evidence/receipts/gx10-0.80.0-real/part2a-inspect-tensors-uma.md`).
-- **`apr tensors --limit 20 --json` (SUPPORTED, `PASS`, `rc=0`)**: completes on `UD-Q4_K_M` shard 1 in `86.99 s` (`86,988 ms`), reaching `43.64 GiB` peak anonymous RSS (`65.10 GiB` minimum `MemAvailable`) and reporting `tensor_count = 911` (`23,653,322,240 B`).
-- **`apr run --gpu` (`NOT_RUN`, `rc=8`)**: hard-refused at `apr 0.80.0` with `No CUDA forward for architecture 'qwen4exp' yet (#8079); re-run without --gpu to use Qwen4CpuRunner on CPU.` Tracked in [paiml/aprender#8079](https://github.com/paiml/aprender/issues/8079).
-- **`apr run --no-gpu` (`NOT_RUN`, `rc=5`)**: fails on both `UD-Q4_K_M` and `Q8_0` shards with `Validation failed: Qwen4 CPU load failed: missing qwen4exp.ple.seed`, because `crates/aprender-serve/src/qwen4_cpu_runner.rs:45` at `0c936fc7e` hard-requires a `qwen4exp.ple.seed` key that does not exist in real `Qwen4-35B-A3B` GGUFs. Tracked in [paiml/aprender#9099](https://github.com/paiml/aprender/issues/9099).
+- **`apr inspect --json` (`PASS`, `rc=0`)**: completes on `UD-Q4_K_M` shard 1 (`22.04 GiB`) in `83.33 s` (`83,330 ms`), emitting `14,924 B` of metadata JSON confirming `general.architecture = qwen4exp`, `qwen4exp.context_length = 1048576`, `qwen4exp.expert_count = 256`, `qwen4exp.expert_used_count = 8`, and `911` tensors in shard 1. Peak `smaps_rollup` RSS reached `43.91 GiB` (`43.89 GiB` anonymous) with `37.97 GiB` minimum host `MemAvailable` (`evidence/receipts/gx10-0.80.0-real/part2a-inspect-tensors-uma.md`, `raw/inspect-ud-q4km.stats`).
+- **`apr tensors --limit 20 --json` (`PASS`, `rc=0`)**: completes on `UD-Q4_K_M` shard 1 in `112.52 s` (`112,520 ms`), reaching `41.52 GiB` peak RSS (`41.52 GiB` anonymous, `27.08 GiB` minimum `MemAvailable`) and reporting `tensor_count = 911` (`23,653,322,240 B`, `raw/tensors-ud-q4km.stats`).
+- **`apr run --gpu` (`FAIL`, `rc=8`)**: hard-refused at `apr 0.80.0` with `No CUDA forward for architecture 'qwen4exp' yet (#8079); re-run without --gpu to use Qwen4CpuRunner on CPU.` Tracked in [paiml/aprender#8079](https://github.com/paiml/aprender/issues/8079).
+- **`apr run --no-gpu` (`FAIL`, `rc=5`)**: fails on both `UD-Q4_K_M` and `Q8_0` shards with `Validation failed: Qwen4 CPU load failed: missing qwen4exp.ple.seed`, because `crates/aprender-serve/src/qwen4_cpu_runner.rs:45` at `0c936fc7e` hard-requires a `qwen4exp.ple.seed` key that does not exist in real `Qwen4-35B-A3B` GGUFs. Tracked in [paiml/aprender#9099](https://github.com/paiml/aprender/issues/9099).
 
 ## Command
 
@@ -29,7 +29,7 @@ Verbatim `gx10-a5b5` `apr inspect --json` header excerpt from `evidence/receipts
 {{#include ../../../evidence/receipts/gx10-0.80.0/inspect-ud-q4km-shard1.json:1:24}}
 ```
 
-Full live UMA timing and `apr run` refusal receipts are recorded in `evidence/receipts/gx10-0.80.0-real/part2a-inspect-tensors-uma.md` and `evidence/receipts/gx10-0.80.0-real/part2b-run-cuda-and-cpu.md`.
+Full live UMA timing and `apr run` failure receipts are recorded in `evidence/receipts/gx10-0.80.0-real/part2a-inspect-tensors-uma.md`, `part2b-run-cuda.md`, and `part2b-run-cpu.md`.
 
 ## Failure mode
 

@@ -10,7 +10,7 @@ Selecting a quantization level for **Qwen4-35B-A3B** trades disk and UMA memory 
 Both distributions fit inside `gx10-a5b5`'s `119.63 GiB` usable `MemTotal` (`125,442,992 kB`). However, live Part 2 probing of `apr quantize` at `apr 0.80.0 (0c936fc7e)` revealed both a **planning estimator bug** and a **single-shard full-load memory ceiling**:
 
 1. **`apr quantize --plan` F32-fallback defect ([paiml/aprender#9098](https://github.com/paiml/aprender/issues/9098))**: On both `UD-Q4_K_M` shard 1 (`22.04 GiB`) and `Q8_0` shard 1 (`35.61 GiB`), `--plan --scheme q4k` exits `0` but reports an invalid `7.11x` reduction (`3.10 GiB` / `5.01 GiB`).
-2. **Live `apr quantize "$Q8" --scheme q4k` execution (`evidence/receipts/gx10-0.80.0-real/part2i-quantize-q8-to-q4k.md`)**: Recorded as `verdict: NOT_RUN` (`exit_code: 124`, 180s timeout, `181.84 s` wall time). During the 180s probe, `apr quantize` allocated `68.69 GiB` peak anonymous RSS (`72,026,624 kB`, leaving `42.58 GiB` `MemAvailable`) on shard 1 alone and does not merge 2-shard split GGUFs.
+2. **Live `apr quantize "$Q8" --scheme q4k` execution (`evidence/receipts/gx10-0.80.0-real/part2i-quantize-exec-q8.md`)**: Recorded as `verdict: TIMEOUT` (`exit_code: 124`, 180s timeout, `183.34 s` wall time). During the 180s truncated run, `apr quantize` reached `>= 19.46 GiB` RSS / anonymous as a **lower bound from a truncated run** (`min_mem_avail = 48.59 GiB`, `raw/quantize-exec-q8.stats`).
 
 ## Command
 
@@ -28,7 +28,7 @@ Verbatim `gx10-a5b5` shard footprints (`evidence/receipts/gx10-0.80.0/host-and-s
 {{#include ../../../evidence/receipts/gx10-0.80.0/host-and-shards.txt}}
 ```
 
-Full live `apr quantize` UMA profile and refusal details are recorded in `evidence/receipts/gx10-0.80.0-real/part2i-quantize-q8-to-q4k.md`.
+Full live `apr quantize` UMA profile and planner details are recorded in `evidence/receipts/gx10-0.80.0-real/part2i-quantize-plan.md` and `part2i-quantize-exec-q8.md`.
 
 ## Failure mode
 
@@ -42,4 +42,4 @@ Full live `apr quantize` UMA profile and refusal details are recorded in `eviden
 
 ## What this does NOT prove
 
-This chapter proves the exact disk footprints of `Q8_0` (`56 GB`) and `UD-Q4_K_M` (`33 GB`) on `gx10-a5b5`, documents the `68.69 GiB` anonymous RSS spike of `apr quantize` on `Q8_0` shard 1, and proves the root cause of [paiml/aprender#9098](https://github.com/paiml/aprender/issues/9098). It does **not** produce a completed end-to-end 2-shard `Q8_0 -> Q4K` `.apr` conversion at `apr 0.80.0` (`NOT_RUN`).
+This chapter proves the exact disk footprints of `Q8_0` (`56 GB`) and `UD-Q4_K_M` (`33 GB`) on `gx10-a5b5`, documents the truncated-run lower bound (`>= 19.46 GiB` RSS at 180s timeout) of `apr quantize` on `Q8_0` shard 1, and proves the root cause of [paiml/aprender#9098](https://github.com/paiml/aprender/issues/9098). It does **not** produce a completed end-to-end `Q8_0 -> Q4K` `.apr` conversion at `apr 0.80.0` (`TIMEOUT`).

@@ -11,11 +11,12 @@ MODEL_SHARD="${MODEL_SHARD:-/home/noah/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-
 # 1. Verify pinned CLI version
 apr --version
 
-# 2. Inspect GGUF header metadata without loading weights into RAM
+# 2. Inspect GGUF metadata (note: apr 0.80.0 materializes ~2x shard size in anonymous RAM on gx10)
 apr inspect "$MODEL_SHARD" --json
 
 # 3. Deterministic greedy single-turn inference (offline, zero network)
-apr run "$MODEL_SHARD" "Explain Gated DeltaNet in two sentences." \
+# Note: at pinned apr 0.80.0, CUDA exits 8 (#8079) and CPU exits 5 (#9099: missing qwen4exp.ple.seed).
+apr run --no-gpu "$MODEL_SHARD" "Explain Gated DeltaNet in two sentences." \
     --max-tokens 64 \
     --chat \
     --temperature 0.0 \

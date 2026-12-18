@@ -7,8 +7,10 @@ set -euo pipefail
 safe_cleanup() {
     local dir="$1"
     case "$dir" in
-        /tmp/*)
-            rm -rf -- "${dir:?}"
+        */q4be-verbs.*)
+            if [ -d "$dir" ]; then
+                rm -rf -- "${dir:?}"
+            fi
             ;;
         *)
             printf 'REFUSED unsafe cleanup path: %s\n' "$dir" >&2
@@ -71,7 +73,7 @@ check_dir() {
 run_self_test() {
     local tmpdir
     local rc=0
-    tmpdir="$(mktemp -d /tmp/q4be-verbs.XXXXXX)"
+    tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/q4be-verbs.XXXXXX")"
 
     cat >"$tmpdir/help.txt" <<'EOF'
 Commands:
@@ -121,11 +123,16 @@ main() {
             printf 'Usage: %s [--self-test]\n' "$0"
             ;;
         "")
+            local catalog="evidence/receipts/gx10-0.80.0-real/apr-0.80.0-help.txt"
+            if [ -f "$catalog" ]; then
+                check_dir "book/src" "$catalog"
+                return $?
+            fi
             if ! command -v apr >/dev/null 2>&1; then
-                printf 'FAIL: apr binary not found on PATH\n' >&2
+                printf 'FAIL: neither %s nor apr binary found\n' "$catalog" >&2
                 return 1
             fi
-            tmphelp="$(mktemp /tmp/q4be-help.XXXXXX)"
+            tmphelp="$(mktemp "${TMPDIR:-/tmp}/q4be-help.XXXXXX")"
             apr --help >"$tmphelp" 2>&1 || true
             check_dir "book/src" "$tmphelp" || rc=$?
             rm -f -- "${tmphelp:?}"

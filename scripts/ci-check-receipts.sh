@@ -2,14 +2,16 @@
 set -euo pipefail
 
 # Verify hardware receipts under evidence/receipts/:
-# 1. Strict SHA256SUMS bijection (every file in every receipt dir listed & verified)
-# 2. Immutability of gx10-0.80.0/ data files against origin/main (except README.md, SHA256SUMS)
-# 3. Strict pinned version anchor: ^apr=apr 0\.80\.0 
-# 4. Structured receipt verdict schema for *-real/ receipt markdown files
+# 1. Every top-level bundle directory MUST contain SHA256SUMS (no unhashed dirs)
+# 2. Strict SHA256SUMS bijection (every file in every bundle listed & verified)
+# 3. Immutability of gx10-0.80.0/ data files against origin/main (fail-closed if ref missing)
+# 4. Strict pinned version anchor (^apr=apr 0\.80\.0 ) and exact apr_bin_sha256
+# 5. Structured receipt verdict/exit-code consistency for all *-real/*.md receipts
 # Zero-Python, self-testing, anti-vacuous.
 
 PIN_VERSION="0.80.0"
 PIN_ANCHOR_RE="^apr=apr 0\\.80\\.0 "
+PIN_APR_BIN_SHA256="7c6cc229c31c82eec1ef6627d7fa8855165e72792ecbb773e3bd6645d37c99a1"
 
 safe_cleanup() {
     local dir="$1"
@@ -116,9 +118,9 @@ verify_verdict_schema_file() {
     issue_url="$(awk '/^issue_url:[[:space:]]*/ {sub(/^issue_url:[[:space:]]*/, ""); print; exit}' "$file")"
 
     case "$verdict" in
-        PASS|NOT_RUN|FAIL) ;;
+        PASS|FAIL|TIMEOUT|NOT_RUN) ;;
         *)
-            printf 'FAIL: %s missing valid verdict (PASS|NOT_RUN|FAIL), got: "%s"\n' "$file" "$verdict" >&2
+            printf 'FAIL: %s missing valid verdict (PASS|FAIL|TIMEOUT|NOT_RUN), got: "%s"\n' "$file" "$verdict" >&2
             return 1
             ;;
     esac
@@ -133,17 +135,46 @@ verify_verdict_schema_file() {
         return 1
     fi
 
-    if ! printf '%s' "$bin_sha" | grep -Eq '^[0-9a-f]{64}$'; then
-        printf 'FAIL: %s missing 64-hex apr_bin_sha256, got: "%s"\n' "$file" "$bin_sha" >&2
+    if [ "$bin_sha" != "$PIN_APR_BIN_SHA256" ]; then
+        printf 'FAIL: %s apr_bin_sha256 mismatch (expected %s, got "%s")\n' "$file" "$PIN_APR_BIN_SHA256" "$bin_sha" >&2
         return 1
     fi
 
-    if [ "$verdict" = "NOT_RUN" ] || [ "$verdict" = "FAIL" ]; then
-        if ! printf '%s' "$issue_url" | grep -Eq '^https://github\.com/'; then
-            printf 'FAIL: %s has verdict=%s without https://github.com/ issue_url\n' "$file" "$verdict" >&2
-            return 1
-        fi
-    fi
+    # Strict verdict <-> exit_code consistency
+    case "$verdict" in
+        PASS)
+            if [ "$exit_code" -ne 0 ]; then
+                printf 'FAIL: %s verdict=PASS incompatible with exit_code=%s\n' "$file" "$exit_code" >&2
+                return 1
+            fi
+            ;;
+        TIMEOUT)
+            if [ "$exit_code" -ne 124 ]; then
+                printf 'FAIL: %s verdict=TIMEOUT requires exit_code=124, got %s\n' "$file" "$exit_code" >&2
+                return 1
+            fi
+            ;;
+        FAIL)
+            if [ "$exit_code" -eq 0 ]; then
+                printf 'FAIL: %s verdict=FAIL incompatible with exit_code=0\n' "$file" >&2
+                return 1
+            fi
+            if ! printf '%s' "$issue_url" | grep -Eq '^https://github\.com/'; then
+                printf 'FAIL: %s has verdict=FAIL without https://github.com/ issue_url\n' "$file" >&2
+                return 1
+            fi
+            ;;
+        NOT_RUN)
+            if [ "$exit_code" -ne -1 ]; then
+                printf 'FAIL: %s verdict=NOT_RUN requires exit_code=-1 (never executed), got %s\n' "$file" "$exit_code" >&2
+                return 1
+            fi
+            if ! printf '%s' "$issue_url" | grep -Eq '^https://github\.com/'; then
+                printf 'FAIL: %s has verdict=NOT_RUN without https://github.com/ issue_url\n' "$file" >&2
+                return 1
+            fi
+            ;;
+    esac
 }
 
 verify_verdict_schema_dir() {
@@ -160,7 +191,7 @@ verify_verdict_schema_dir() {
                 if ! verify_verdict_schema_file "$md"; then
                     fail=1
                 fi
-            done < <(find "$dir" -type f -name '*.md' | sort)
+            done < <(find "$dir" -maxdepth 1 -type f -name '*.md' | sort)
             ;;
     esac
     return "$fail"
@@ -176,7 +207,8 @@ verify_legacy_immutability() {
     local fail=0
 
     if ! git -C "$repo_root" rev-parse --verify "${base_ref}^{commit}" >/dev/null 2>&1; then
-        return 0
+        printf 'FAIL: immutability base ref "%s" cannot be resolved in %s (fail-closed)\n' "$base_ref" "$repo_root" >&2
+        return 1
     fi
 
     while IFS= read -r rel; do
@@ -208,41 +240,48 @@ check_receipts() {
     local base_ref="${3:-origin/main}"
     local dirs=0
     local fail=0
+    local subdir=""
     local manifest=""
-    local dir=""
 
     if [ ! -d "$root" ]; then
         printf 'FAIL: receipts directory not found: %s\n' "$root" >&2
         return 1
     fi
 
-    while IFS= read -r manifest; do
+    # Every top-level bundle directory under $root MUST contain SHA256SUMS
+    while IFS= read -r subdir; do
+        [ -z "$subdir" ] && continue
         dirs=$((dirs + 1))
-        dir="$(dirname "$manifest")"
-        if ! verify_manifest_bijection "$dir" "$manifest"; then
+        manifest="$subdir/SHA256SUMS"
+        if [ ! -f "$manifest" ]; then
+            printf 'FAIL: unhashed receipt bundle directory (missing SHA256SUMS): %s\n' "$subdir" >&2
+            fail=1
+            continue
+        fi
+        if ! verify_manifest_bijection "$subdir" "$manifest"; then
             fail=1
         fi
-        if [ ! -f "$dir/README.md" ]; then
-            printf 'FAIL: missing provenance README.md in %s\n' "$dir" >&2
+        if [ ! -f "$subdir/README.md" ]; then
+            printf 'FAIL: missing provenance README.md in %s\n' "$subdir" >&2
             fail=1
-        elif ! grep -Fq "$PIN_VERSION" "$dir/README.md"; then
-            printf 'FAIL: receipt README.md in %s does not record apr %s\n' "$dir" "$PIN_VERSION" >&2
-            fail=1
-        fi
-        if ! verify_version_anchor "$dir"; then
+        elif ! grep -Fq "$PIN_VERSION" "$subdir/README.md"; then
+            printf 'FAIL: receipt README.md in %s does not record apr %s\n' "$subdir" "$PIN_VERSION" >&2
             fail=1
         fi
-        if ! verify_verdict_schema_dir "$dir"; then
+        if ! verify_version_anchor "$subdir"; then
             fail=1
         fi
-    done < <(find "$root" -type f -name 'SHA256SUMS' | sort)
+        if ! verify_verdict_schema_dir "$subdir"; then
+            fail=1
+        fi
+    done < <(find "$root" -mindepth 1 -maxdepth 1 -type d | sort)
 
     if [ "$dirs" -eq 0 ]; then
-        printf 'FAIL: anti-vacuity — zero SHA256SUMS receipt manifests found in %s\n' "$root" >&2
+        printf 'FAIL: anti-vacuity — zero receipt bundle directories found in %s\n' "$root" >&2
         return 1
     fi
 
-    if [ -n "$base_ref" ] && [ -d "$repo_root/.git" ]; then
+    if [ -n "$base_ref" ]; then
         if ! verify_legacy_immutability "$repo_root" "$base_ref"; then
             fail=1
         fi
@@ -267,7 +306,7 @@ write_bundle_sums() {
 run_self_test() {
     local tmpdir=""
     local rc=0
-    local good_sha="7c6cc229c31c82eec1ef6627d7fa8855165e72792ecbb773e3bd6645d37c99a1"
+    local zero_sha="0000000000000000000000000000000000000000000000000000000000000000"
 
     tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/q4be-rcpt.XXXXXX")"
 
@@ -300,27 +339,46 @@ run_self_test() {
         rc=1
     fi
 
-    # 4. Strict version anchor: loose 0.80.0 without ^apr=apr 0.80.0  rejected
+    # 4. Unhashed bundle directory without SHA256SUMS rejected
+    mkdir -p "$tmpdir/unhashed/fake-cuda"
+    printf 'fake\n' > "$tmpdir/unhashed/fake-cuda/run.md"
+    if check_receipts "$tmpdir/unhashed" "" "" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: unhashed bundle dir without SHA256SUMS was not rejected\n' >&2
+        rc=1
+    fi
+
+    # 5. Strict version anchor rejected
     mkdir -p "$tmpdir/loosever/r1"
     printf 'Mentions %s loosely\n' "$PIN_VERSION" > "$tmpdir/loosever/r1/README.md"
     write_bundle_sums "$tmpdir/loosever/r1"
     if check_receipts "$tmpdir/loosever" "" "" >/dev/null 2>&1; then
-        printf 'SELF-TEST FAIL: loose version string without strict anchor was not rejected\n' >&2
+        printf 'SELF-TEST FAIL: loose version string was not rejected\n' >&2
         rc=1
     fi
 
-    # 5. Verdict schema: NOT_RUN without issue_url rejected; missing apr_bin_sha256 rejected
-    mkdir -p "$tmpdir/badschema/gx10-0.80.0-real"
-    printf 'apr=apr %s (0c936fc7e)\n' "$PIN_VERSION" > "$tmpdir/badschema/gx10-0.80.0-real/README.md"
-    printf 'verdict: NOT_RUN\nexit_code: 8\ndevice: cuda\napr_bin_sha256: %s\n' "$good_sha" \
-        > "$tmpdir/badschema/gx10-0.80.0-real/probe.md"
-    write_bundle_sums "$tmpdir/badschema/gx10-0.80.0-real"
-    if check_receipts "$tmpdir/badschema" "" "" >/dev/null 2>&1; then
-        printf 'SELF-TEST FAIL: NOT_RUN receipt without issue_url was not rejected\n' >&2
+    # 6. Verdict/exit-code contradiction (PASS with exit_code=124) rejected
+    mkdir -p "$tmpdir/badpass/gx10-0.80.0-real"
+    printf 'apr=apr %s (0c936fc7e)\n' "$PIN_VERSION" > "$tmpdir/badpass/gx10-0.80.0-real/README.md"
+    printf 'verdict: PASS\nexit_code: 124\ndevice: cpu\napr_bin_sha256: %s\n' "$PIN_APR_BIN_SHA256" \
+        > "$tmpdir/badpass/gx10-0.80.0-real/bad.md"
+    write_bundle_sums "$tmpdir/badpass/gx10-0.80.0-real"
+    if check_receipts "$tmpdir/badpass" "" "" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: verdict=PASS with exit_code=124 was not rejected\n' >&2
         rc=1
     fi
 
-    # 6. Immutability: edit + rehash of gx10-0.80.0/ data file vs origin/main rejected
+    # 7. Zeroed apr_bin_sha256 rejected
+    mkdir -p "$tmpdir/badsha/gx10-0.80.0-real"
+    printf 'apr=apr %s (0c936fc7e)\n' "$PIN_VERSION" > "$tmpdir/badsha/gx10-0.80.0-real/README.md"
+    printf 'verdict: PASS\nexit_code: 0\ndevice: cpu\napr_bin_sha256: %s\n' "$zero_sha" \
+        > "$tmpdir/badsha/gx10-0.80.0-real/bad.md"
+    write_bundle_sums "$tmpdir/badsha/gx10-0.80.0-real"
+    if check_receipts "$tmpdir/badsha" "" "" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: zeroed apr_bin_sha256 was not rejected\n' >&2
+        rc=1
+    fi
+
+    # 8. Immutability: edit + rehash of gx10-0.80.0/ data file vs origin/main rejected
     mkdir -p "$tmpdir/immut/evidence/receipts/gx10-0.80.0"
     (
         cd "$tmpdir/immut"
@@ -341,13 +399,21 @@ run_self_test() {
         rc=1
     fi
 
-    # 7. Valid bundle with PASS and NOT_RUN+issue_url receipts accepted
+    # 9. Fail-closed when origin/main ref is missing
+    if check_receipts "$tmpdir/immut/evidence/receipts" "$tmpdir/immut" "origin/does-not-exist" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: missing immutability base ref was not rejected fail-closed\n' >&2
+        rc=1
+    fi
+
+    # 10. Valid bundle with PASS, FAIL+issue_url, TIMEOUT accepted
     mkdir -p "$tmpdir/good/gx10-0.80.0-real"
     printf 'apr=apr %s (0c936fc7e)\n' "$PIN_VERSION" > "$tmpdir/good/gx10-0.80.0-real/README.md"
-    printf 'verdict: PASS\nexit_code: 0\ndevice: cpu\napr_bin_sha256: %s\n' "$good_sha" \
+    printf 'verdict: PASS\nexit_code: 0\ndevice: cpu\napr_bin_sha256: %s\n' "$PIN_APR_BIN_SHA256" \
         > "$tmpdir/good/gx10-0.80.0-real/cpu-run.md"
-    printf 'verdict: NOT_RUN\nexit_code: 8\ndevice: cuda\napr_bin_sha256: %s\nissue_url: https://github.com/paiml/aprender/issues/8079\n' "$good_sha" \
+    printf 'verdict: FAIL\nexit_code: 8\ndevice: cuda\napr_bin_sha256: %s\nissue_url: https://github.com/paiml/aprender/issues/8079\n' "$PIN_APR_BIN_SHA256" \
         > "$tmpdir/good/gx10-0.80.0-real/cuda-run.md"
+    printf 'verdict: TIMEOUT\nexit_code: 124\ndevice: cpu\napr_bin_sha256: %s\n' "$PIN_APR_BIN_SHA256" \
+        > "$tmpdir/good/gx10-0.80.0-real/q8-quant.md"
     write_bundle_sums "$tmpdir/good/gx10-0.80.0-real"
     if ! check_receipts "$tmpdir/good" "" "" >/dev/null 2>&1; then
         printf 'SELF-TEST FAIL: valid receipt bundle was rejected\n' >&2

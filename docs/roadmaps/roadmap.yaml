@@ -56,3 +56,12 @@ roadmap:
       - "Expand all 18 chapters (>=400 rendered words, 5 required sections)"
       - "Wire measured CPU numbers & honest CUDA NOT_RUN links via {{#include}} into ch18, chapters, and README.md"
       - "Add scripts/ci-check-chapters.sh and scripts/ci-check-claims.sh with --self-test, shellcheck, and bashrs lint"
+  - id: Q4BE-007
+    title: "PR-7: Close all 10 P0s and key P1s from Claude Fable 5.2 post-implementation adversarial review"
+    status: completed
+    priority: critical
+    tags: ["kind:code", "audit", "receipts"]
+    acceptance_criteria:
+      - "Eliminate all unbacked numbers and re-run atomic single-read smaps_rollup sampler with committed raw logs"
+      - "Enforce strict PASS/FAIL/TIMEOUT/NOT_RUN verdict-exit_code consistency, pinned apr_bin_sha256, unhashed dir detection, and fail-closed immutability"
+      - "Diff README.md table against measured-summary-table.md, reject unbacked tok/s, run ci-check-cli-verbs.sh for real, and fix ci.yml gate bypass"

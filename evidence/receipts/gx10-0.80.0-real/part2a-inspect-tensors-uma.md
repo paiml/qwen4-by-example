@@ -10,49 +10,21 @@ host: gx10-a5b5
 
 # Part 2(a): Live `apr inspect` & `apr tensors` UMA Memory Profile (`gx10-a5b5`)
 
-## Host Memory Envelope (`/proc/meminfo`)
+## Host Memory Envelope (`raw/meminfo-before.txt`)
 
 - `MemTotal`: `125,442,992 kB` (`119.63 GiB` usable vs `128 GiB` nominal GB10 UMA)
-- `MemAvailable` (baseline before run): `108,660,900 kB` (`103.63 GiB`)
-- Measurement harness: `systemd-run --user --scope -p MemoryAccounting=yes` + 1 Hz `/proc/<pid>/smaps_rollup` (`Rss`, `Anonymous`) + host `MemAvailable`.
+- `MemFree`: `52,661,180 kB` (`50.22 GiB`)
+- `MemAvailable`: `110,084,160 kB` (`104.98 GiB`)
+- `Buffers`: `9,136,816 kB` (`8.71 GiB`), `Cached`: `28,833,448 kB` (`27.50 GiB`)
+- Measurement harness: `scripts/gx10-measure.sh` (`systemd-run --user --scope -p MemoryAccounting=yes` + atomic single-read 1 Hz `/proc/<pid>/smaps_rollup` guaranteeing `Anonymous <= Rss` in every sample + `/proc/uptime` monotonic timer). Raw logs committed in `raw/`.
 
 ## Measured Results (`UD-Q4_K_M` Shard 1, 22.04 GiB)
 
-| Command | Exit Code | Wall Time | Peak `smaps_rollup` RSS | Peak Anonymous RSS | Min Host `MemAvailable` | Samples (1 Hz) | Output Bytes |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| `apr inspect "$Q4" --json` | `0` | `89.75 s` (`89,753 ms`) | `43.17 GiB` (`45,271,868 kB`) | `43.27 GiB` (`45,368,556 kB`) | `67.88 GiB` (`71,179,680 kB`) | `72` | `14,924 B` |
-| `apr tensors "$Q4" --limit 20 --json` | `0` | `86.99 s` (`86,988 ms`) | `42.83 GiB` (`44,907,748 kB`) | `43.64 GiB` (`45,758,920 kB`) | `65.10 GiB` (`68,257,048 kB`) | `71` | `3,210 B` |
+| Command | Exit Code | Wall Time | Peak `smaps_rollup` RSS | Peak Anonymous RSS | Min Host `MemAvailable` | Samples (1 Hz) | Raw Receipt |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `apr inspect "$Q4" --json` | `0` | `83.33 s` (`83,330 ms`) | `43.91 GiB` (`46,039,036 kB`) | `43.89 GiB` (`46,026,536 kB`) | `37.97 GiB` (`39,815,384 kB`) | `75` | `raw/inspect-ud-q4km.stats` |
+| `apr tensors "$Q4" --limit 20 --json` | `0` | `112.52 s` (`112,520 ms`) | `41.52 GiB` (`43,537,316 kB`) | `41.52 GiB` (`43,535,864 kB`) | `27.08 GiB` (`28,390,768 kB`) | `97` | `raw/tensors-ud-q4km.stats` |
 
 ## Key Systems Observation
 
-Both `apr inspect` and `apr tensors` at `apr 0.80.0` materialize ~`43.2–43.6 GiB` of anonymous RSS (roughly `2x` the `22.04 GiB` shard-1 file size) and take `87–90 s` on `gx10-a5b5`. On `gx10-a5b5` (`119.63 GiB` usable `MemTotal`), `65–68 GiB` of `MemAvailable` headroom remained throughout both runs.
-
-## Verbatim `apr tensors --limit 20 --json` Excerpt
-
-```json
-{
-  "file": "/home/noah/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
-  "format_version": "GGUF v3",
-  "tensor_count": 911,
-  "total_size_bytes": 23653322240,
-  "tensors": [
-    {
-      "name": "blk.0.ffn_gate_inp.weight",
-      "shape": [2048, 256],
-      "dtype": "F32",
-      "size_bytes": 2097152
-    },
-    {
-      "name": "blk.0.ffn_gate_inp_shexp.weight",
-      "shape": [2048],
-      "dtype": "F32",
-      "size_bytes": 8192
-    },
-    {
-      "name": "blk.0.hc_attn_down_inject.weight",
-      "shape": [8192, 260],
-      "dtype": "Q8_0"
-    }
-  ]
-}
-```
+Both `apr inspect` and `apr tensors` at `apr 0.80.0` materialize ~`41.5–43.9 GiB` of anonymous RSS (roughly `2x` the `22.04 GiB` shard-1 file size) and take `83–113 s` on `gx10-a5b5`. Every sample in `raw/inspect-ud-q4km.smaps` and `raw/tensors-ud-q4km.smaps` satisfies `anon_kb <= rss_kb` (`0` violations across `333` total raw samples).

@@ -34,6 +34,8 @@ description: |
   FALSIFY-Q4BE-005: pmat comply check fails (bound: ci.yml#sovereign-stack-gates/Enforce pmat comply)
   FALSIFY-Q4BE-006: Any placeholder text (TODO/TBD/WIP) appears in book/src (bound: ci.yml#shell-and-book/Run self-testing CI checkers)
   FALSIFY-Q4BE-007: Any example stdout drifts from tests/golden/*.stdout or breaks bijection (bound: ci.yml#rust-and-coverage/Unit & integration tests)
+  FALSIFY-Q4BE-008: pv validate or pv lint fails on contracts/qwen4-by-example-v1.yaml (bound: ci.yml#sovereign-stack-gates/Validate & lint provable contracts (pv))
+  FALSIFY-Q4BE-009: Any book/src apr CLI verb reference is absent from apr 0.80.0 --help catalog (bound: ci.yml#shell-and-book/Run self-testing CI checkers)
 
 invariants:
   structure:
@@ -75,7 +77,7 @@ falsification:
     action: reject_push
   - id: FALSIFY-Q4BE-004
     condition: "Any scripts/ci-*.sh fails --self-test, bash -n, shellcheck, or bashrs lint"
-    ci_binding: ".github/workflows/ci.yml#sovereign-stack-gates/Enforce bashrs lint"
+    ci_binding: ".github/workflows/ci.yml#shell-and-book/Shell syntax & shellcheck + ci.yml#sovereign-stack-gates/Enforce bashrs lint"
     severity: P0
     action: reject_push
   - id: FALSIFY-Q4BE-005
@@ -96,5 +98,10 @@ falsification:
   - id: FALSIFY-Q4BE-008
     condition: "pv validate or pv lint fails on contracts/qwen4-by-example-v1.yaml"
     ci_binding: ".github/workflows/ci.yml#sovereign-stack-gates/Validate & lint provable contracts (pv)"
+    severity: P0
+    action: reject_push
+  - id: FALSIFY-Q4BE-009
+    condition: "Any apr CLI verb referenced in book/src is absent from pinned apr 0.80.0 --help"
+    ci_binding: ".github/workflows/ci.yml#shell-and-book/Run self-testing CI checkers (ci-check-cli-verbs.sh)"
     severity: P0
     action: reject_push
