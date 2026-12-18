@@ -1,0 +1,6 @@
+model.language_model.embed_tokens.weight -> Embedding
+model.language_model.hyper_connection_mixer.weight -> HyperConnection
+model.language_model.layers.0.linear_attn.in_proj_qkv.weight -> LinearAttention
+model.language_model.layers.3.self_attn.q_proj.weight -> FullAttention
+lm_head.weight -> Embedding
+mtp_gate_refusal_id=QWEN4EXP-MTP-REFUSED

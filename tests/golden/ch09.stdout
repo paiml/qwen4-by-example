@@ -1,0 +1,4 @@
+a3b_layers=40
+preview_layers=48
+ple_hf_layer=2 ple_gguf_blk=1
+ple_q8_bytes=21760487424

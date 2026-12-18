@@ -1,0 +1,2 @@
+valid_cpu_receipt=PASS
+dishonest_cuda_refusal_exit=3 reason=cuda_matmul_disabled is true

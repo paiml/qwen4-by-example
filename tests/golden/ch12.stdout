@@ -1,0 +1,4 @@
+preset=qwen4-attn-shared
+attn_shared_params=21166080
+routed_expert_params=1258291200
+planned_total_bytes=23719140352
