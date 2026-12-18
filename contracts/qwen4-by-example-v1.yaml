@@ -1,14 +1,16 @@
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   created: "2026-12-18"
   author: PAIML Engineering
   registry: true
   references:
     - "book/book.toml"
     - "Cargo.toml"
+    - ".github/workflows/ci.yml"
+    - ".github/workflows/deploy-pages.yml"
   description: >
     qwen4-by-example: Provable contract for the Qwen4 by Example mdBook, runnable examples,
-    hermetic CI gates, and Sovereign Stack quality enforcement.
+    hermetic CI gates, isolated Pages deployment, and Sovereign Stack quality enforcement.
   contract: qwen4-by-example
   status: enforced
   title: "Qwen4 by Example Build and Verification Contract"
@@ -18,25 +20,27 @@ metadata:
   config: book/book.toml
   summary: book/src/SUMMARY.md
   output: book/book/
-  deploy: GitHub Pages via actions/deploy-pages@v4
+  deploy: GitHub Pages via .github/workflows/deploy-pages.yml (actions/deploy-pages)
   workflow: .github/workflows/ci.yml
+  deploy_workflow: .github/workflows/deploy-pages.yml
 
 description: |
   Provable contract for paiml/qwen4-by-example.
 
-  FALSIFY-Q4BE-001: mdbook build book exits non-zero
-  FALSIFY-Q4BE-002: Any {{#include}} directive targets a missing file or empty anchor
-  FALSIFY-Q4BE-003: Crate library line coverage drops below 100%
-  FALSIFY-Q4BE-004: Any CI script fails --self-test, bash -n, shellcheck, or bashrs lint
-  FALSIFY-Q4BE-005: pmat comply check fails
-  FALSIFY-Q4BE-006: Any placeholder text (TODO/TBD/WIP) appears in book/src
+  FALSIFY-Q4BE-001: mdbook build book exits non-zero (bound: ci.yml#shell-and-book/Build mdBook)
+  FALSIFY-Q4BE-002: Any {{#include}} directive targets a missing file or empty anchor (bound: ci.yml#shell-and-book/Run self-testing CI checkers)
+  FALSIFY-Q4BE-003: Crate library line coverage drops below 100% (bound: ci.yml#rust-and-coverage/Enforce 100% library line coverage)
+  FALSIFY-Q4BE-004: Any CI script fails --self-test, bash -n, shellcheck, or bashrs lint (bound: ci.yml#shell-and-book + ci.yml#sovereign-stack-gates)
+  FALSIFY-Q4BE-005: pmat comply check fails (bound: ci.yml#sovereign-stack-gates/Enforce pmat comply)
+  FALSIFY-Q4BE-006: Any placeholder text (TODO/TBD/WIP) appears in book/src (bound: ci.yml#shell-and-book/Run self-testing CI checkers)
 
 invariants:
   structure:
     - "book/book.toml exists next to book/ output and is valid TOML"
     - "book/src/SUMMARY.md exists and every referenced markdown file exists on disk"
-    - "contracts/qwen4-by-example-v1.yaml passes pv validate"
-    - ".github/workflows/ci.yml enforces Sovereign Stack gates"
+    - "contracts/qwen4-by-example-v1.yaml passes pv validate and pv lint"
+    - ".github/workflows/ci.yml enforces Sovereign Stack gates with read-only permissions"
+    - ".github/workflows/deploy-pages.yml deploys GitHub Pages strictly on push:main / workflow_dispatch"
 
   quality:
     - "cargo test --locked passes with zero warnings"
@@ -53,18 +57,38 @@ postconditions:
   - "All Sovereign Stack quality gates exit 0"
 
 falsification:
-  - condition: "mdbook build book exits non-zero"
+  - id: FALSIFY-Q4BE-001
+    condition: "mdbook build book exits non-zero"
+    ci_binding: ".github/workflows/ci.yml#shell-and-book/Build mdBook"
     severity: P0
     action: reject_push
-  - condition: "Crate library coverage < 100%"
+  - id: FALSIFY-Q4BE-002
+    condition: "Any {{#include}} directive targets a missing file or empty anchor"
+    ci_binding: ".github/workflows/ci.yml#shell-and-book/Run self-testing CI checkers"
     severity: P0
     action: reject_push
-  - condition: "Any scripts/ci-*.sh --self-test fails"
+  - id: FALSIFY-Q4BE-003
+    condition: "Crate library coverage < 100%"
+    ci_binding: ".github/workflows/ci.yml#rust-and-coverage/Enforce 100% library line coverage"
     severity: P0
     action: reject_push
-  - condition: "pv validate contracts/qwen4-by-example-v1.yaml fails"
+  - id: FALSIFY-Q4BE-004
+    condition: "Any scripts/ci-*.sh fails --self-test, bash -n, shellcheck, or bashrs lint"
+    ci_binding: ".github/workflows/ci.yml#sovereign-stack-gates/Enforce bashrs lint"
     severity: P0
     action: reject_push
-  - condition: "pmat comply check fails"
+  - id: FALSIFY-Q4BE-005
+    condition: "pmat comply check fails"
+    ci_binding: ".github/workflows/ci.yml#sovereign-stack-gates/Enforce pmat comply"
+    severity: P0
+    action: reject_push
+  - id: FALSIFY-Q4BE-006
+    condition: "Placeholder text (TODO/TBD/WIP) appears in book/src"
+    ci_binding: ".github/workflows/ci.yml#shell-and-book/Run self-testing CI checkers"
+    severity: P0
+    action: reject_push
+  - id: FALSIFY-Q4BE-008
+    condition: "pv validate or pv lint fails on contracts/qwen4-by-example-v1.yaml"
+    ci_binding: ".github/workflows/ci.yml#sovereign-stack-gates/Validate & lint provable contracts (pv)"
     severity: P0
     action: reject_push

@@ -1,0 +1,58 @@
+roadmap_version: '1.0'
+github_enabled: false
+github_repo: paiml/qwen4-by-example
+roadmap:
+  - id: Q4BE-001
+    title: "PR-1: Split deploy-pages.yml, pin SHAs, contract pv lint, repo metadata"
+    status: inprogress
+    priority: high
+    tags: ["kind:code", "ci", "pages"]
+    acceptance_criteria:
+      - "Split .github/workflows/deploy-pages.yml from ci.yml; strip pages:write/id-token:write/concurrency:pages from ci.yml"
+      - "Pin all GitHub Actions to 40-char SHAs and verify mdbook tarball SHA-256"
+      - "Run pv validate and pv lint in CI; bind all FALSIFY-Q4BE-* IDs in contract"
+      - "Record gh repo edit readback receipt and verify live Pages HTTP 200 across all 18 chapters"
+  - id: Q4BE-002
+    title: "PR-2: Phase 0 gx10 capability matrix + hardened ci-check-receipts.sh"
+    status: planned
+    priority: high
+    tags: ["kind:measurement", "gx10", "receipts"]
+    acceptance_criteria:
+      - "Harden scripts/ci-check-receipts.sh with bijection, origin/main immutability, strict apr 0.80.0 anchor, and verdict schema + RED --self-test cases"
+      - "Run Phase 0 capability probe on gx10-a5b5 across all 9 apr 0.80.0 verbs with & without --gpu"
+      - "Commit evidence/receipts/gx10-0.80.0-real/phase0-capability-matrix.md + SHA256SUMS"
+  - id: Q4BE-003
+    title: "PR-3: tests/golden.rs bijection + tempdir falsifier + contract FALSIFY-Q4BE-007"
+    status: planned
+    priority: high
+    tags: ["kind:code", "testing"]
+    acceptance_criteria:
+      - "Add tests/golden.rs running prebuilt target/<profile>/examples/chNN with dynamic bijection and GOLDEN_DIR tempdir falsifier"
+      - "Remove redundant golden shell loop from ci.yml and bind FALSIFY-Q4BE-007 in contract"
+  - id: Q4BE-004
+    title: "PR-4: ch01/ch08/oracle README + quantize.rs Five-Whys (#9098)"
+    status: planned
+    priority: high
+    tags: ["kind:docs", "accuracy"]
+    acceptance_criteria:
+      - "Fix ch01 max_context vs actual GGUF context_length and label ch08 cosines as gate thresholds"
+      - "Record llama.cpp@0a59041a37 oracle provenance in evidence/receipts/gx10-0.80.0/README.md without touching data files"
+      - "Document quantize.rs:62-160 F32-fallback Five-Whys linking paiml/aprender#9098"
+  - id: Q4BE-005
+    title: "PR-5: Part 2 gx10-0.80.0-real CPU receipts + CUDA NOT_RUN (#8079) + SHA256SUMS"
+    status: planned
+    priority: high
+    tags: ["kind:measurement", "gx10", "receipts"]
+    acceptance_criteria:
+      - "Commit licensed evidence/prompts/{prompts-5.txt,perplexity-slice.txt,qlora-tiny.jsonl} with provenance"
+      - "Execute Part 2(a-i) on gx10-a5b5 per Phase 0 matrix with systemd-run memory.peak + 1Hz smaps_rollup + PIPESTATUS exit codes"
+      - "Commit full receipts + SHA256SUMS"
+  - id: Q4BE-006
+    title: "PR-6: Expand 18 chapters (>=400w), ch18 include tables, README + ci-check-claims"
+    status: planned
+    priority: high
+    tags: ["kind:docs", "book"]
+    acceptance_criteria:
+      - "Expand all 18 chapters (>=400 rendered words, 5 required sections)"
+      - "Wire measured CPU numbers & honest CUDA NOT_RUN links via {{#include}} into ch18, chapters, and README.md"
+      - "Add scripts/ci-check-chapters.sh and scripts/ci-check-claims.sh with --self-test, shellcheck, and bashrs lint"
