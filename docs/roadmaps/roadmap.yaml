@@ -23,7 +23,7 @@ roadmap:
       - "Commit evidence/receipts/gx10-0.80.0-real/phase0-capability-matrix.md + SHA256SUMS"
   - id: Q4BE-003
     title: "PR-3: tests/golden.rs bijection + tempdir falsifier + contract FALSIFY-Q4BE-007"
-    status: inprogress
+    status: completed
     priority: high
     tags: ["kind:code", "testing"]
     acceptance_criteria:
@@ -31,7 +31,7 @@ roadmap:
       - "Remove redundant golden shell loop from ci.yml and bind FALSIFY-Q4BE-007 in contract"
   - id: Q4BE-004
     title: "PR-4: ch01/ch08/oracle README + quantize.rs Five-Whys (#9098)"
-    status: planned
+    status: inprogress
     priority: high
     tags: ["kind:docs", "accuracy"]
     acceptance_criteria:
