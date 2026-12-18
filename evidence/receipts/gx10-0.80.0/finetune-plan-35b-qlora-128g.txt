@@ -1,0 +1,30 @@
+
+=== apr finetune (GH-244: LoRA/QLoRA Fine-tuning) ===
+
+  Model parameters: 35.0B
+  Available VRAM: 128.0 GB
+  Method: QLoRA
+  Epochs: 3
+  Learning rate: 2.5e-5
+
+RECOMMENDED CONFIGURATION
+══════════════════════════════════════════════════
+
+  Method:           QLoRA
+  Rank:             256
+  Alpha:            64.0
+  Trainable params: 419.4M (1.20%)
+  Memory required:  35.12 GB (27% utilization)
+  Speedup:          1.8x vs full fine-tuning
+
+MEMORY BREAKDOWN
+──────────────────────────────────────────────────
+  Base model:       17.50 GB
+  Adapter:          0.84 GB
+  Optimizer states: 3.36 GB
+  Activations:      13.42 GB
+──────────────────────────────────────────────────
+  TOTAL:            35.12 GB
+  Savings:          90% vs full fine-tuning
+
+✓ Configuration fits in 128.0 GB VRAM

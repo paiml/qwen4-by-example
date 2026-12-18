@@ -11,6 +11,9 @@ repository = "https://github.com/paiml/qwen4-by-example"
 pin_version = "0.80.0"
 
 [dependencies]
+aprender-serve = { version = "=0.80.0", default-features = false }
+aprender-train = { version = "=0.80.0", default-features = false }
+aprender-train-lora = "=0.80.0"
 
 [lints.rust]
 unsafe_code = "forbid"
