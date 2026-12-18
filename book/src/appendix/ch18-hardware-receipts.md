@@ -54,6 +54,12 @@ scripts/ci-check-claims.sh
 {{#include ../../../evidence/receipts/gx10-0.80.0-real/SHA256SUMS}}
 ```
 
+`evidence/receipts/gx10-qwen4-20pct-faster/SHA256SUMS` (Pillar 2 CLI Verbs & Pillar 3 QLoRA `gx10-gb10-128g` PASS receipts; Pillar 1 full-model inference / serving remains `NOT_RUN` pending `#8079`):
+
+```text
+{{#include ../../../evidence/receipts/gx10-qwen4-20pct-faster/SHA256SUMS}}
+```
+
 ### P0-A Top-10 Logit Reference (`Q8_0`, `tok32`, `llama.cpp@0a59041a37`)
 
 ```tsv

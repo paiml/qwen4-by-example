@@ -27,6 +27,19 @@ Host: `gx10-a5b5` (`Linux 6.17.0-1014-nvidia aarch64`, `NVIDIA GB10`, `119.63 Gi
 | `apr bench --no-gpu` (`UD-Q4_K_M` 2-shard) | CPU | `FAIL` | `5` | `14.45 s` | `44.18 GiB` (`44.17 GiB` anon) | `70.11 GiB` | [aprender#9100](https://github.com/paiml/aprender/issues/9100) |
 <!-- ANCHOR_END: gx10_measured_table -->
 
+## Updated Pillar 2 (CLI Verbs) & Pillar 3 (QLoRA) Receipts on `gx10-gb10-128g` (`PRs #9110–#9142`)
+
+Sanitized, full-SHA-256-verified receipts under [`evidence/receipts/gx10-qwen4-20pct-faster/SHA256SUMS`](evidence/receipts/gx10-qwen4-20pct-faster/SHA256SUMS) (Pillar 1 full-model Qwen4-35B-A3B inference / serving remains `NOT_RUN` pending `#8079` GPU runner integration):
+
+| Pillar / Workload | Measured Result (`gx10-gb10-128g`) | vs Competitor | Receipt (`SHA-256`) |
+|---|---|---|---|
+| Pillar 2: `apr inspect` / `apr tensors` (`UD-Q4_K_M` + shard 2 PLE) | `0.04–0.10 s`, `54 MiB` RSS | `377x–754x` faster vs `llama-gguf` (`37.70 s`, `22.06 GiB`) | `q4-verb-01b-02a-gx10-receipt.json` (`a8b3b9b64ab4857e47a9b26b655f32e6442ca9a0715047a28e7e87be5951a9ed`) |
+| Pillar 2: `apr validate` & `apr validate --checksum` | `41–49 ms` / `51.8 MiB` RSS; `1,466.10 MB/s` cold / `20,064.71 MB/s` warm XXH64 | `754x` header, `1.76x` cold / `24.05x` warm vs `llama-gguf-hash` (`834.24 MB/s`) | `q4-verb-02c-gx10-receipt.json` (`f324ece8a8f3a8522ade435e1592774ec47672e2e18cf52fcd7c319b1f5ff4fc`) |
+| Pillar 2: `apr convert --quantize q4k` (`Qwen3-0.6B-BF16`, `/dev/shm`) | `590.57–803.38 MB/s` (`620.44 MB/s` median) | `1.953x` min/max interleaved (`1.607x` vs isolated best `llama-quantize -t 16`) | `q4-verb-03-quantize-gx10-receipt.json` (`07296062ca1dd0c50cd9adf4c3fe8d91b851a321a5c8714c4affd57b91d9e016`) |
+| Pillar 3: `Qwen4QloraTensorCoreLayer` (`M=512, N=2048, K=2048, r=16`, 50 steps) | `2,056.68 steps/s` median (`1,992.35` min), `37.03 MB` VRAM, `loss 0.966 -> 0.444` | `1.540x` min/max (`1.668x` median, `2.96x` lower VRAM) vs `PyTorch + bitsandbytes` | `q4-qlora-head2head-v2-gx10.json` (`f2fa0e0d9d9934bfb78b7168e11cc9188594fa4c81a2ebf24b5ea11e3fa92e8e`) |
+| Pillar 3: Competitor Baseline (`PyTorch 2.12.1 + bitsandbytes 0.49.2`) | `1,233.27 steps/s` median (`1,294.10` max), `109.71 MB` VRAM | Reference baseline | `q4-qlora-competitor-baseline-gx10.json` (`c381cb05cc57b6b0a97425d96bc7576a2578fc6c7213a882c574779dd55ccb92`) |
+| GB10 `sm_121a` PTX Kernel Parity | `62/62` PTX kernels PASS on `NVIDIA GB10` | Reference CPU parity | `q4-gb10-ptx-parity-receipt.json` (`8b063c3e19c99b045d69142e3fc348facfea6833fce296997c634bdb3117e2df`) |
+
 ## Quality Enforcement (Sovereign Stack)
 
 Every PR and commit is gated by:
