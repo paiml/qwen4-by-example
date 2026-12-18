@@ -44,5 +44,5 @@ cargo run --locked --offline --example ch01_architecture_tour
 
 ## 5. Failure Modes & Refusals
 
-- Passing `ctx > 32_768` to `check_context` fails closed with `QWEN4-CTX-REFUSED`.
+- Passing `ctx > 32_768` to the handbook's `check_context` fixture guard (`src/lib.rs`) fails closed with `QWEN4-CTX-REFUSED`. Note the distinction: `max_context = 32_768` is the handbook's conservative Track A laptop/fixture context ceiling, whereas the actual `Qwen4-35B-A3B` GGUF metadata declares `"qwen4exp.context_length": "1048576"` (`1,048,576` tokens, verified verbatim in `evidence/receipts/gx10-0.80.0/inspect-ud-q4km-shard1.json`).
 - Any `aprender-*` dependency not pinned to `=0.80.0` is rejected by `scripts/ci-check-deps.sh`.
