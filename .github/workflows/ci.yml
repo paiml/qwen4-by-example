@@ -112,7 +112,7 @@ jobs:
       - name: Enforce pmat comply
         env:
           GH_TOKEN: ${{ github.token }}
-        run: pmat comply check --checks CB-1204,CB-1324,CB-2100,CB-2131,CB-2132,CB-2133,CB-2135,CB-2136,CB-2145
+        run: pmat comply check --checks CB-060,CB-302,CB-1204,CB-1324,CB-2131,CB-2132,CB-2133,CB-2135,CB-2136,CB-2145
       - name: Enforce bashrs lint
         run: find scripts -type f -name '*.sh' -exec bashrs lint --level error {} +
 
