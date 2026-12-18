@@ -1,0 +1,12 @@
+host=gx10-a5b5
+kernel=Linux 6.17.0-1014-nvidia aarch64
+apr=apr 0.80.0 (0c936fc7e)
+NVIDIA GB10, 590.48.01, [N/A]
+=== Q8_0 shards ===
+total 56G
+-rw-rw-r-- 1 noah noah 36G Dec  8 20:23 Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf
+-rw-rw-r-- 1 noah noah 21G Dec  8 20:27 Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf
+=== UD-Q4_K_M shards ===
+total 33G
+-rw-rw-r-- 1 noah noah 23G Dec  8 20:15 Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf
+-rw-rw-r-- 1 noah noah 11G Dec  8 20:17 Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf
