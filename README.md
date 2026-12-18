@@ -40,6 +40,18 @@ Sanitized, full-SHA-256-verified receipts under [`evidence/receipts/gx10-qwen4-2
 | Pillar 3: Competitor Baseline (`PyTorch 2.12.1 + bitsandbytes 0.49.2`) | `1,233.27 steps/s` median (`1,294.10` max), `109.71 MB` VRAM | Reference baseline | `q4-qlora-competitor-baseline-gx10.json` (`c381cb05cc57b6b0a97425d96bc7576a2578fc6c7213a882c574779dd55ccb92`) |
 | GB10 `sm_121a` PTX Kernel Parity | `62/62` PTX kernels PASS on `NVIDIA GB10` | Reference CPU parity | `q4-gb10-ptx-parity-receipt.json` (`8b063c3e19c99b045d69142e3fc348facfea6833fce296997c634bdb3117e2df`) |
 
+## Embedded WASM SIMD128 Qwen & Qwen4 GDN Receipts (`wasm32-unknown-unknown`, `+simd128`)
+
+Sanitized, full-SHA-256-verified receipts under [`evidence/receipts/embedded-wasm-simd128/SHA256SUMS`](evidence/receipts/embedded-wasm-simd128/SHA256SUMS) (Node.js v22.13.1 V8 WASM SIMD128, `wasm-opt -O3`; live Jetson on-device `tegrastats` power telemetry remains `NOT_RUN` pending Jetson LAN recovery):
+
+| Kernel / Workload | Before (Scalar) | After (WASM SIMD128) | Speedup | Receipt (`SHA-256`) |
+|---|---|---|---|---|
+| `Q4_K×Q8_K` (`fused_q4k_q8k_dot_simd` / `bsums`) | `23.06 ms` / `22.99 ms` | `9.87 ms` / `8.48 ms` (`14.85 GOPS`) | `2.34x` / `2.71x` | `qwen-jetson-wasm-final.json` (`a7462637c07fcba5b4dca3ebac825462710b949fe5df834ae3f4e71baedc69df`) |
+| `Q8_0×Q8_0` LM head (`fused_q8_0_q8_0_parallel_matvec_into`) | `51.41 ms` (`1.30 GB/s`) | `7.39 ms` (`17.03 GOPS`, `9.05 GB/s`, bit-identical) | `6.96x` | `qwen-jetson-wasm-final.json` (`a7462637c07fcba5b4dca3ebac825462710b949fe5df834ae3f4e71baedc69df`) |
+| `Q6_K×f32` / `Q4_K×f32` (`fused_q6k_dot_simd` / `fused_q4k_dot_simd`) | `40.10 ms` / `33.68 ms` | `9.27 ms` / `10.85 ms` (`9.05` / `7.73 GOPS`) | `4.32x` / `3.10x` | `qwen-jetson-wasm-e2e.json` (`29d6ee594a1687aacc8bfa1213ff99ad68308f10e40678c5eb6c829163b4ad01`) |
+| E2E 4-Layer Embedded Qwen (`8.31 MB` linear RAM, `136.8 KB` gzip) | `167.90 ms` prefill / `166.24 ms` decode | `47.16 ms` prefill / `47.15 ms` decode (exact `last_token_id=92`) | `3.56x` / `3.53x` | `qwen-jetson-wasm-e2e.json` (`29d6ee594a1687aacc8bfa1213ff99ad68308f10e40678c5eb6c829163b4ad01`) |
+| Qwen4-35B-A3B GDN Recurrent Step (`nk=16, dk=128, nv=32, dv=128`, 0 alloc) | `0.5999 ms/step` (`6.99 GB/s`) | `0.1413 ms/step` (`25.97 GOPS`, `29.68 GB/s`, `abs_err=2.1e-8`) | `4.25x` | `qwen4-gdn-wasm-simd128.json` (`997bd77cf30b3dc928202a7c89a682aa83e67657be13dd833e7ea030c51ccf87`) |
+
 ## Quality Enforcement (Sovereign Stack)
 
 Every PR and commit is gated by:
