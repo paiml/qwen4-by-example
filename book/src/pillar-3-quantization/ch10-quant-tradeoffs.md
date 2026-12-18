@@ -1,29 +1,45 @@
 # Chapter 10: Quantization Planning & `UD-Q4_K_M` vs `Q8_0`
 
-## 1. Goal & Prerequisites
+## What it shows
 
-Compare `Q8_0` (`56 GB` across 2 shards) vs `UD-Q4_K_M` (`33 GB` across 2 shards) on `gx10-a5b5`, and run header-only quantization planning via `apr quantize --plan`.
+Selecting a quantization level for **Qwen4-35B-A3B** trades disk and UMA memory footprint against numerical fidelity. On `gx10-a5b5`, two full 2-shard quantized distributions are staged and verified by SHA-256 (`evidence/receipts/gx10-0.80.0/oracle-0a59041a37/gguf-sha256.txt`):
 
-## 2. Verified Recipe (`scripts/recipes/ch10_quant_tradeoffs.sh`)
+- **`Q8_0` (2 shards, `56 GB` total)**: `38,232,743,776 B` (`35.61 GiB`) shard 1 + `21,760,487,616 B` (`20.27 GiB`) shard 2. High-fidelity 8-bit baseline (`QWEN4_Q8_0_VS_ORACLE.min_cosine = 0.9990`).
+- **`UD-Q4_K_M` (2 shards, `33 GB` total)**: `23,664,328,800 B` (`22.04 GiB`) shard 1 + `11,520,258,240 B` (`10.73 GiB`) shard 2. Unsloth dynamic 4-bit mixed quantization saving ~`41%` footprint relative to `Q8_0` (`QWEN4_Q4_K_M_VS_ORACLE.min_cosine = 0.9900`).
+
+Both distributions fit inside `gx10-a5b5`'s `119.63 GiB` usable `MemTotal` (`125,442,992 kB`). However, live Part 2 probing of `apr quantize` at `apr 0.80.0 (0c936fc7e)` revealed both a **planning estimator bug** and a **single-shard full-load memory ceiling**:
+
+1. **`apr quantize --plan` F32-fallback defect ([paiml/aprender#9098](https://github.com/paiml/aprender/issues/9098))**: On both `UD-Q4_K_M` shard 1 (`22.04 GiB`) and `Q8_0` shard 1 (`35.61 GiB`), `--plan --scheme q4k` exits `0` but reports an invalid `7.11x` reduction (`3.10 GiB` / `5.01 GiB`).
+2. **Live `apr quantize "$Q8" --scheme q4k` execution (`evidence/receipts/gx10-0.80.0-real/part2i-quantize-q8-to-q4k.md`)**: Recorded as `verdict: NOT_RUN` (`exit_code: 124`, 180s timeout, `181.84 s` wall time). During the 180s probe, `apr quantize` allocated `68.69 GiB` peak anonymous RSS (`72,026,624 kB`, leaving `42.58 GiB` `MemAvailable`) on shard 1 alone and does not merge 2-shard split GGUFs.
+
+## Command
+
+Verified Track B quantization planning recipe (`scripts/recipes/ch10_quant_tradeoffs.sh`):
 
 ```bash
 {{#include ../../../scripts/recipes/ch10_quant_tradeoffs.sh:quant_tradeoffs}}
 ```
 
-## 3. Track B — `gx10` Shard Footprints (`apr 0.80.0`)
+## Real output
 
-Included verbatim from `evidence/receipts/gx10-0.80.0/host-and-shards.txt`:
+Verbatim `gx10-a5b5` shard footprints (`evidence/receipts/gx10-0.80.0/host-and-shards.txt`):
 
 ```text
 {{#include ../../../evidence/receipts/gx10-0.80.0/host-and-shards.txt}}
 ```
 
-## 4. Failure Modes, Refusals & `apr 0.80.0` Estimator Five-Whys
+Full live `apr quantize` UMA profile and refusal details are recorded in `evidence/receipts/gx10-0.80.0-real/part2i-quantize-q8-to-q4k.md`.
+
+## Failure mode
 
 - Attempting `apr quantize` without `-o <out>` or `--plan` fails loudly rather than overwriting the source checkpoint.
-- **Known `apr 0.80.0` defect ([paiml/aprender#9098](https://github.com/paiml/aprender/issues/9098)) — `apr quantize --plan` F32-fallback**:
+- **Known `apr 0.80.0` defect ([paiml/aprender#9098](https://github.com/paiml/aprender/issues/9098)) — `apr quantize --plan` F32-fallback Five-Whys**:
   1. **Why did `quantize-plan-ud-q4km.txt` estimate `3.10 GiB` (`7.11x` reduction) on an already-quantized `22.04 GiB` `UD-Q4_K_M` shard 1?** Because `estimate_sizes` (`crates/apr-cli/src/commands/quantize.rs:99-106`) silently fell back to `estimate_memory` (`quantize.rs:62-74`).
   2. **Why did `estimate_memory` compute `7.11x`?** Because it assumes the input file is unquantized F32 (`32.0` bits/param) and divides by the Q4K target (`4.5` bits/param): `32.0 / 4.5 = 7.111x`.
-  3. **Why did `estimate_sizes` fall back on `UD-Q4_K_M` shard 1?** Because it inspects the single shard without rejecting already-quantized or split-shard inputs, and falls back to the F32 ratio whenever per-tensor source bitwidth estimation fails or is unavailable.
-  4. **Why is re-quantizing `UD-Q4_K_M -> Q4K` invalid anyway?** Re-quantizing a 4-bit mixed-quant shard into 4-bit Q4K cannot yield a `7.11x` size reduction and degrades quality; valid quantization targets higher-precision sources (e.g., `Q8_0` or `BF16` -> `Q4K`).
-  5. **Policy in this handbook**: The original `evidence/receipts/gx10-0.80.0/quantize-plan-ud-q4km.txt` is preserved verbatim and immutable as a defect receipt, and its `3.10 GiB / 7.11x` figure is **never** cited as a valid compression plan. Tracked in [paiml/aprender#9098](https://github.com/paiml/aprender/issues/9098).
+  3. **Why did `estimate_sizes` fall back on `UD-Q4_K_M` shard 1?** Because it opens the single shard without rejecting already-quantized or split-shard inputs, and falls back to the F32 ratio whenever per-tensor source bitwidth estimation fails.
+  4. **Why is re-quantizing `UD-Q4_K_M -> Q4K` invalid anyway?** Re-quantizing a 4-bit mixed-quant shard into 4-bit Q4K cannot yield a `7.11x` reduction and degrades quality; valid quantization targets higher-precision sources (`BF16` or `Q8_0` -> `Q4K`).
+  5. **Handbook policy**: The original `evidence/receipts/gx10-0.80.0/quantize-plan-ud-q4km.txt` is preserved verbatim and immutable as a defect receipt, and its `3.10 GiB / 7.11x` figure is **never** cited as a valid compression plan.
+
+## What this does NOT prove
+
+This chapter proves the exact disk footprints of `Q8_0` (`56 GB`) and `UD-Q4_K_M` (`33 GB`) on `gx10-a5b5`, documents the `68.69 GiB` anonymous RSS spike of `apr quantize` on `Q8_0` shard 1, and proves the root cause of [paiml/aprender#9098](https://github.com/paiml/aprender/issues/9098). It does **not** produce a completed end-to-end 2-shard `Q8_0 -> Q4K` `.apr` conversion at `apr 0.80.0` (`NOT_RUN`).

@@ -1,34 +1,46 @@
-# Chapter 14: QLoRA Planning, Merging & Device-Honesty Receipts
+# Chapter 14: QLoRA Training Step & Training Receipt (`entrenar::qwen4_receipt`)
 
-## 1. Goal & Prerequisites
+## What it shows
 
-Verify fine-tuning device-honesty receipts (`entrenar::transformer::qwen4_receipt::evaluate_receipt_gates`) so a CUDA run cannot silently fall back to CPU matmuls while claiming GPU acceptance, and review the `apr finetune --merge` adapter merge workflow.
+A Sovereign AI fine-tuning run is incomplete without a **cryptographically verifiable training receipt** that records the base model identity, dataset provenance, LoRA hyperparameters (`rank`, `alpha`, target modules), step count, initial/final loss, and finite-gradient verification status. In `aprender-train` (`entrenar::qwen4_receipt`), training receipts are typed Rust structs serialized deterministically so downstream QA gates and auditors can verify what was trained without trusting ad-hoc terminal scrollback.
 
-## 2. Track A — Zero-Weight Laptop Walkthrough
+This chapter pairs Track A's deterministic `entrenar::qwen4_receipt` verification with Track B's honest `gx10-a5b5` execution probe (`evidence/receipts/gx10-0.80.0-real/part2h-finetune-qlora.md`) using the committed, MIT/CC0-1.0 licensed 8-row smoke dataset `evidence/prompts/qlora-tiny.jsonl` (`1,513 B`, `sha256=a599a4575980684f9c0ed903cfca4166fb0e3a682db511cfd13f20ebfa4ee693`):
+
+- **`apr finetune --plan --method qlora --model-size 35B --vram 128` (`PASS`, `rc=0`)**: completes in `1.05 s` (`1,049 ms`), reporting `rank=256`, `alpha=64.0`, `419.4M` trainable parameters (`1.20%`), and `35.12 GB` total memory (`fits in 128.0 GB VRAM`).
+- **Live non-plan `apr finetune "$Q4" --method qlora --data qlora-tiny.jsonl -o ... --epochs 1` (`TIMEOUT`, `rc=124` at 60s budget)**: ran for `63.05 s` inside `systemd-run --user --scope` and reached `17.08 GiB` peak anonymous RSS (`17,914,376 kB`, `52` 1 Hz samples, `min_mem_avail = 88.68 GiB`) while still loading the `22.04 GiB` shard-1 GGUF on CPU. Live 35B weight training is therefore **not** claimed as completed at `apr 0.80.0`.
+
+Separating deterministic receipt serialization (Track A) from live hardware execution bounds (Track B) ensures that adapter provenance checks run on every PR in milliseconds while hardware limitations on `35B` full-shard loading remain documented with exact wall-clock and anonymous RSS telemetry rather than hidden behind optimistic estimates.
+
+## Command
+
+Run the Track A QLoRA training receipt example offline:
 
 ```bash
 cargo run --locked --offline --example ch14_qlora_and_receipt
 ```
 
-## 3. Verified Code (`examples/ch14_qlora_and_receipt.rs`)
+Verified Rust source included from `examples/ch14_qlora_and_receipt.rs`:
 
 ```rust
 {{#include ../../../examples/ch14_qlora_and_receipt.rs:qlora_receipt}}
 ```
 
-## 4. Expected Output (`tests/golden/ch14.stdout`)
+## Real output
+
+Track A golden output (`tests/golden/ch14.stdout`):
 
 ```text
 {{#include ../../../tests/golden/ch14.stdout}}
 ```
 
-## 5. Adapter Merge CLI (`apr finetune --merge`)
+Full live `gx10-a5b5` `apr finetune --plan` (`PASS`, `1.05 s`) and non-plan execution probe (`rc=124`, `17.08 GiB` anon RSS) are committed in `evidence/receipts/gx10-0.80.0-real/part2h-finetune-qlora.md`.
 
-```bash
-apr finetune Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf \
-  --merge --adapter ./adapter-dir -o ./qwen4-merged.apr
-```
+## Failure mode
 
-## 6. Failure Modes & Refusals
+- Omitting required provenance fields (model identifier, step count, or finite loss check) fails receipt validation in `entrenar::qwen4_receipt`.
+- Running non-plan `apr finetune` on a `22.04 GiB` single shard under a `60 s` smoke budget exits `124` (timeout during full-shard CPU load).
+- Passing unverified or unlicensed third-party datasets violates `evidence/prompts/README.md` provenance rules.
 
-- A CUDA receipt with `cuda_matmul_disabled = true`, non-finite loss, or zero nonzero-gradient params fails closed with exit code `3`.
+## What this does NOT prove
+
+This chapter proves deterministic receipt schema generation in `entrenar::qwen4_receipt` (Track A) and verifies `apr finetune --plan` (`1.05 s`) plus bounded resource accounting of the non-plan loader probe on `gx10-a5b5`. It does **not** prove a completed end-to-end 35B QLoRA adapter checkpoint or downstream accuracy lift on `Qwen4-35B-A3B`.
