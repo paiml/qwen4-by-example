@@ -76,6 +76,10 @@ jobs:
           scripts/ci-check-cli-verbs.sh --self-test
           scripts/ci-check-receipts.sh --self-test
           scripts/ci-check-receipts.sh
+          scripts/ci-check-chapters.sh --self-test
+          scripts/ci-check-chapters.sh
+          scripts/ci-check-claims.sh --self-test
+          scripts/ci-check-claims.sh
       - name: Build mdBook
         run: mdbook build book
 

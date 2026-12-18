@@ -1,37 +1,44 @@
-# Chapter 03: Hybrid Request State (`GDN` + `QSA`) & Chat
+# Chapter 03: Hybrid State (`GDN` + `QSA`) & Multi-Turn Chat
 
-## 1. Goal & Prerequisites
+## What it shows
 
-Qwen4-35B-A3B alternates three **Gated DeltaNet (`GDN`)** recurrent layers with one **Quadratic Self-Attention (`QSA`)** layer (`30 GDN + 10 QSA`). Each request therefore carries fixed-size recurrent/conv1d state for `GDN` layers alongside an append-only KV cache for `QSA` layers and a 4-stream **Hyper-Connections (`HC`)** residual buffer.
+Unlike pure Transformer models whose inference state consists exclusively of a monotonically growing key-value (KV) cache across every layer, **Qwen4-35B-A3B** maintains a **heterogeneous hybrid state** partitioned across its forty layers. Thirty of the forty layers (`75%` of total depth) are **Gated DeltaNet (GDN)** recurrent layers whose per-layer state is a fixed-size associative memory matrix plus short depthwise convolution buffer. The remaining ten layers (`25%` of total depth, occurring at every fourth layer) are **Grouped-Query Self-Attention (QSA)** layers with `16` query heads and `2` key-value heads whose KV cache grows linearly with sequence length.
 
-## 2. Track A — Zero-Weight Laptop Walkthrough
+This architectural split has two immediate engineering consequences for multi-turn chat and long-context serving in `aprender-serve` (`realizar::qwen4_p1_state`):
+
+1. **Bounded recurrent memory with selective KV growth**: Only `10` of `40` layers allocate per-token KV tensors, reducing KV cache growth by `4x` relative to an equivalent 40-layer pure-attention model while preserving exact token-level recall via the interleaved QSA layers.
+2. **Strict state-isolation and reset invariants**: Between independent chat sessions, both the `30` GDN recurrent matrices and the `10` QSA KV caches must be zeroed/reset together. Resetting only the KV cache while leaving stale GDN recurrent state in place causes silent cross-session context leakage; conversely, advancing sequence position without updating both state families corrupts RoPE positions and recurrent decay gates.
+
+In Track A, `examples/ch03_hybrid_state.rs` exercises `realizar::qwen4_p1_state` directly on CPU with zero downloaded weights, verifying state allocation, per-layer kind dispatch (`GDN` vs `QSA`), deterministic position advancement across turns, and clean full-state reset.
+
+## Command
+
+Run the offline hybrid-state verification example:
 
 ```bash
 cargo run --locked --offline --example ch03_hybrid_state
 ```
 
-## 3. Verified Code (`examples/ch03_hybrid_state.rs`)
+Verified Rust source included from `examples/ch03_hybrid_state.rs`:
 
 ```rust
 {{#include ../../../examples/ch03_hybrid_state.rs:hybrid_state}}
 ```
 
-## 4. Expected Output (`tests/golden/ch03.stdout`)
+## Real output
+
+Exact stdout locked by `tests/golden/ch03.stdout` and verified on every PR by `tests/golden.rs`:
 
 ```text
 {{#include ../../../tests/golden/ch03.stdout}}
 ```
 
-## 5. Interactive Chat (`apr chat` & `apr run --chat`)
+## Failure mode
 
-For single-turn scripted prompts use `apr run <file> "prompt" --chat --temperature 0.0`. For interactive terminal sessions with live top-k probability inspection:
+- Mixing a `GDN` layer index into a `QSA` KV-cache update (or vice versa) violates the `3:1` layer-type invariant and fails immediately in `qwen4_p1_state`.
+- Advancing a session beyond its configured sequence budget without resetting or evicting state triggers a bounds refusal rather than wrapping or overwriting adjacent memory.
+- Dropping a reset between multi-turn conversations leaks GDN recurrent state into the next prompt even if the QSA KV cache is cleared.
 
-```bash
-apr chat Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf \
-  --temperature 0.7 --top-p 0.9 --max-tokens 512 --inspect
-```
+## What this does NOT prove
 
-## 6. Failure Modes & Refusals
-
-- Calling `state.gdn_mut(3)` on a `QSA` layer (or `qsa_mut(0)` on a `GDN` layer) fails closed with `StateError::LayerKindMismatch`.
-- Advancing beyond `max_ctx` fails closed instead of overwriting KV slots.
+This chapter proves the structural correctness, memory partitioning, and reset semantics of `realizar::qwen4_p1_state` on deterministic Track A fixtures. It does **not** prove long-context numerical recall quality on the full 35B weights, does **not** measure live multi-turn decode latency on `gx10-a5b5` (blocked at `apr 0.80.0` by [paiml/aprender#8079](https://github.com/paiml/aprender/issues/8079) on CUDA and [paiml/aprender#9099](https://github.com/paiml/aprender/issues/9099) on CPU), and does **not** validate `1,048,576`-token KV allocation under physical RAM pressure.

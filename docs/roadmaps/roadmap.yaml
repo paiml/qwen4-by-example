@@ -40,7 +40,7 @@ roadmap:
       - "Document quantize.rs:62-160 F32-fallback Five-Whys linking paiml/aprender#9098"
   - id: Q4BE-005
     title: "PR-5: Part 2 gx10-0.80.0-real CPU receipts + CUDA NOT_RUN (#8079) + SHA256SUMS"
-    status: inprogress
+    status: completed
     priority: high
     tags: ["kind:measurement", "gx10", "receipts"]
     acceptance_criteria:
@@ -49,7 +49,7 @@ roadmap:
       - "Commit full receipts + SHA256SUMS"
   - id: Q4BE-006
     title: "PR-6: Expand 18 chapters (>=400w), ch18 include tables, README + ci-check-claims"
-    status: planned
+    status: completed
     priority: high
     tags: ["kind:docs", "book"]
     acceptance_criteria:
