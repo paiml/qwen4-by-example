@@ -51,6 +51,9 @@ Sanitized, full-SHA-256-verified receipts under [`evidence/receipts/embedded-was
 | `Q6_K×f32` / `Q4_K×f32` (`fused_q6k_dot_simd` / `fused_q4k_dot_simd`) | `40.10 ms` / `33.68 ms` | `9.27 ms` / `10.85 ms` (`9.05` / `7.73 GOPS`) | `4.32x` / `3.10x` | `qwen-jetson-wasm-e2e.json` (`29d6ee594a1687aacc8bfa1213ff99ad68308f10e40678c5eb6c829163b4ad01`) |
 | E2E 4-Layer Embedded Qwen (`8.31 MB` linear RAM, `136.8 KB` gzip) | `167.90 ms` prefill / `166.24 ms` decode | `47.16 ms` prefill / `47.15 ms` decode (exact `last_token_id=92`) | `3.56x` / `3.53x` | `qwen-jetson-wasm-e2e.json` (`29d6ee594a1687aacc8bfa1213ff99ad68308f10e40678c5eb6c829163b4ad01`) |
 | Qwen4-35B-A3B GDN Recurrent Step (`nk=16, dk=128, nv=32, dv=128`, 0 alloc) | `0.5999 ms/step` (`6.99 GB/s`) | `0.1413 ms/step` (`25.97 GOPS`, `29.68 GB/s`, `abs_err=2.1e-8`) | `4.25x` | `qwen4-gdn-wasm-simd128.json` (`997bd77cf30b3dc928202a7c89a682aa83e67657be13dd833e7ea030c51ccf87`) |
+| Qwen4-35B-A3B 40-Layer HC (`S=4, D=2048`) & QSA Attention | `1.961 ms` / 40 layers | `1.725 ms` / 40 layers (bit-identical checksum, `1.19 MB` RAM) | `1.14x` | `qwen4-hc-wasm-simd128.json` (`b48340909a1edb0c4bc75edbe89eb95ad6c0a3c0587b7521a3e64b81f3ec1c76`) |
+| `Q8_K` / `Q8_0` Act Quant, `bsums`, Zero-Alloc `RMSNorm` (`D=2048 × 400`) | `4.14 ms` / `4.12 ms` / `0.25 ms` / `0.48 ms` | `0.94 ms` / `1.07 ms` / `0.05 ms` / `0.23 ms` (all bit-identical, `-7.6 KB` `.wasm`) | `4.40x` / `3.86x` / `5.04x` / `2.13x` | `qwen-wasm-act-quant-norm.json` (`550a978549b7cea7b3b9dbb1a8d22db9fbb531b01fe2c099c38c2fd939f679f6`) |
+| `Q4_0×Q8_0` / `Q5_K×f32` (`1024×1024 × 40`, full quant zoo) | `30.53 ms` / `47.46 ms` | `5.32 ms` (`15.77 GOPS`, bit-identical) / `11.63 ms` (`7.21 GOPS`) | `5.74x` / `4.08x` | `qwen-wasm-q40-q5k.json` (`06a955c80b33fae0a6d2f6617ceb4a388d66a06c307bace67ca8eda21a4f4540`) |
 
 ## Quality Enforcement (Sovereign Stack)
 
