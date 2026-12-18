@@ -1,0 +1,4 @@
+q8_0_min_cosine=0.9990
+q4_k_m_min_cosine=0.9900
+sample_top1_match=true
+routed_experts=[1, 3]
