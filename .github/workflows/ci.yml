@@ -98,11 +98,11 @@ jobs:
             ~/.cargo/bin/pv
             ~/.cargo/bin/pmat
             ~/.cargo/bin/bashrs
-          key: sovereign-clis-${{ runner.os }}-pv0.79.0-pmat3.50.0-bashrs7.6.0
+          key: sovereign-clis-${{ runner.os }}-pv0.79.1-pmat3.50.0-bashrs7.6.0
       - name: Install Sovereign Stack CLIs (pv, pmat, bashrs)
         if: steps.cache-sovereign-clis.outputs.cache-hit != 'true'
         run: |
-          command -v pv >/dev/null 2>&1 || cargo install aprender-contracts-cli --locked --version 0.79.0
+          command -v pv >/dev/null 2>&1 || cargo install aprender-contracts-cli --locked --version 0.79.1
           command -v pmat >/dev/null 2>&1 || cargo install pmat --locked --version 3.50.0
           command -v bashrs >/dev/null 2>&1 || cargo install bashrs --locked --version 7.6.0
       - name: Refresh advisory DB (cargo-deny)
