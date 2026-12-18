@@ -1,0 +1,5 @@
+What is 2 + 2? Answer with a single integer.
+List the two sequence-mixing layer types in Qwen4-35B-A3B.
+Explain in two sentences why 4-bit quantization reduces memory bandwidth pressure during autoregressive decoding.
+Write a one-line Rust expression that sums the integers from 1 to 10 inclusive.
+What is the capital of France?

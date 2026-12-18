@@ -1,0 +1,8 @@
+{"instruction":"How many layers are in Qwen4-35B-A3B?","output":"Qwen4-35B-A3B has 40 layers organized as 10 groups of 3 Gated DeltaNet (GDN) layers plus 1 QSA attention layer."}
+{"instruction":"What is the MoE routing configuration of Qwen4-35B-A3B?","output":"Each MoE layer has 256 routed experts with Top-8 active per token plus a shared expert."}
+{"instruction":"Where does per_layer_token_embd.weight reside in the 2-shard GGUF distribution?","output":"In the 2-shard Qwen4-35B-A3B GGUF set, per_layer_token_embd.weight resides in shard 2 (00002-of-00002.gguf)."}
+{"instruction":"What is the usable MemTotal on gx10-a5b5?","output":"gx10-a5b5 reports 125,442,992 kB (119.63 GiB) usable MemTotal out of 128 GiB nominal UMA."}
+{"instruction":"Why must shell exit codes never be captured through a pipe to tee?","output":"A pipe to tee returns tee's exit code (0) instead of the command's exit code unless PIPESTATUS[0] or direct redirection with rc=$? is used."}
+{"instruction":"What exit code does apr 0.80.0 return for apr run --gpu on qwen4exp?","output":"apr 0.80.0 returns exit code 8 with a named refusal citing paiml/aprender#8079."}
+{"instruction":"What is the native context_length declared in Qwen4-35B-A3B GGUF metadata?","output":"The GGUF metadata key qwen4exp.context_length is 1048576 tokens."}
+{"instruction":"What is the difference between Q8_0 and UD-Q4_K_M disk footprint for Qwen4-35B-A3B?","output":"Q8_0 occupies 56 GB across 2 shards whereas UD-Q4_K_M occupies 33 GB across 2 shards."}
