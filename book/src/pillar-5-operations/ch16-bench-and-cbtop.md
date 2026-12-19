@@ -4,7 +4,7 @@
 
 Honest performance engineering forbids derived, simulated, or single-run cherry-picked throughput numbers. Under the Sovereign Stack profiling mandate, any throughput benchmark (`apr bench`, spec gate `H12`) or BrickProfiler trace (`cbtop`) must record:
 
-1. **Exact hardware and binary identity**: host (`gx10-a5b5`), kernel, `MemTotal` (`119.63 GiB`), `apr` binary absolute path (`/home/noah/.cargo/bin/apr`), version (`apr 0.80.0 (0c936fc7e)`), and `sha256` (`7c6cc229c31c82eec1ef6627d7fa8855165e72792ecbb773e3bd6645d37c99a1`).
+1. **Exact hardware and binary identity**: host (`gx10-a5b5`), kernel, `MemTotal` (`119.63 GiB`), `apr` binary absolute path (`/home/noah/.cargo/bin/apr`), version (`apr 0.80.0 (0c936fc7e)`), and `apr_bin_sha256` recorded in `evidence/receipts/gx10-0.80.0-real/phase0-capability-matrix.md` (`07c5fd2b11f246b4f223cd2909e07c0bfff1e2c00aac4250cc813bcf4de4b7d2`).
 2. **Cache state & distribution**: cold vs warm page cache, per-run timeout (`300 s`), and `min` / `median` / `max` latency percentiles (`--percentiles 50,95,99`).
 3. **Real per-brick timings only**: `cbtop --headless` requires `--model-path` and errors out rather than falling back to simulated metrics.
 
