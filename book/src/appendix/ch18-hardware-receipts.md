@@ -5,7 +5,7 @@
 This appendix is the **single source of truth** for every hardware measurement, capability verdict, and upstream defect link cited anywhere in `paiml/qwen4-by-example`. The live summary table, provenance header, SHA-256 manifests, and oracle logit excerpt below are pulled directly via `mdBook` `{{#include}}` directives from the committed, integrity-checked receipt bundles under `evidence/receipts/`, and `scripts/ci-check-claims.sh` diffs `README.md`'s summary table directly against `measured-summary-table.md` so no hand-copied table cell can drift:
 
 1. **`evidence/receipts/gx10-0.80.0/`** (immutable legacy bundle): initial `gx10-a5b5` inspection JSON, shard sizes, QLoRA plan, `quantize --plan` defect receipt ([paiml/aprender#9098](https://github.com/paiml/aprender/issues/9098)), and `llama.cpp@0a59041a37` P0-A oracle top-10 logit TSVs + full `.f32` SHA-256 manifest. Every non-README data file is enforced byte-identical to `origin/main` by `scripts/ci-check-receipts.sh`.
-2. **`evidence/receipts/gx10-0.80.0-real/`** (live Phase 0 + Part 2 bundle): structured verdict receipts (`verdict`, `exit_code`, `device`, `apr_bin_sha256`, and `issue_url` for every `FAIL`/`NOT_RUN`) executed on `gx10-a5b5` (`119.63 GiB` usable `MemTotal`) using pinned `/home/noah/.cargo/bin/apr` (`apr 0.80.0 (0c936fc7e)`, `sha256=7c6cc229c31c82eec1ef6627d7fa8855165e72792ecbb773e3bd6645d37c99a1`) inside `systemd-run --user --scope` with atomic 1 Hz `/proc/<pid>/smaps_rollup` and `/proc/meminfo` `MemAvailable` sampling.
+2. **`evidence/receipts/gx10-0.80.0-real/`** (live Phase 0 + Part 2 bundle): structured verdict receipts (`verdict`, `exit_code`, `device`, `apr_bin_sha256`, and `issue_url` for every `FAIL`/`NOT_RUN`) executed on `gx10-a5b5` (`119.63 GiB` usable `MemTotal`) using pinned `/home/noah/.cargo/bin/apr` (`apr 0.80.0 (0c936fc7e)`, provenance receipt `phase0-capability-matrix.md` `sha256=07c5fd2b11f246b4f223cd2909e07c0bfff1e2c00aac4250cc813bcf4de4b7d2`) inside `systemd-run --user --scope` with atomic 1 Hz `/proc/<pid>/smaps_rollup` and `/proc/meminfo` `MemAvailable` sampling.
 
 ### Claim-to-Receipt Audit Policy
 
@@ -24,6 +24,8 @@ Verify both receipt bundles (bijection, `origin/main` immutability, strict `^apr
 ```bash
 scripts/ci-check-receipts.sh --self-test
 scripts/ci-check-receipts.sh
+scripts/ci-check-cited-hashes.sh --self-test
+scripts/ci-check-cited-hashes.sh
 scripts/ci-check-claims.sh --self-test
 scripts/ci-check-claims.sh
 ```

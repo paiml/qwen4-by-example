@@ -81,6 +81,8 @@ jobs:
           scripts/ci-check-cli-verbs.sh
           scripts/ci-check-receipts.sh --self-test
           scripts/ci-check-receipts.sh
+          scripts/ci-check-cited-hashes.sh --self-test
+          scripts/ci-check-cited-hashes.sh
           scripts/ci-check-chapters.sh --self-test
           scripts/ci-check-chapters.sh
           scripts/ci-check-claims.sh --self-test
