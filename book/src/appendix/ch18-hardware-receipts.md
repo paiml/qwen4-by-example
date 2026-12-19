@@ -60,7 +60,7 @@ scripts/ci-check-claims.sh
 {{#include ../../../evidence/receipts/gx10-qwen4-20pct-faster/SHA256SUMS}}
 ```
 
-`evidence/receipts/embedded-wasm-simd128/SHA256SUMS` (Embedded `wasm32-unknown-unknown` `+simd128` Qwen quantized GEMV + Qwen4 GDN recurrent step receipts on Node.js v22.13.1 V8; live Jetson on-device `tegrastats` power telemetry remains `NOT_RUN` pending Jetson LAN recovery):
+`evidence/receipts/embedded-wasm-simd128/SHA256SUMS` (Embedded `wasm32-unknown-unknown` `+simd128` Qwen quantized GEMV + Qwen4 GDN + live **Jetson Orin Nano Super** `tegrastats` `VDD_IN` power telemetry receipts on Node.js v22.13.1 V8):
 
 ```text
 {{#include ../../../evidence/receipts/embedded-wasm-simd128/SHA256SUMS}}
