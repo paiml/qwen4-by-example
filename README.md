@@ -60,6 +60,7 @@ Sanitized, full-SHA-256-verified receipts under [`evidence/receipts/embedded-was
 | Full Token-in->Token-out Qwen4 Hybrid E2E (`32` tok, `V=4096`, `ctx=256`, `-O3`/`-Oz`) | `41.70 ms` (`1.30 ms/tok`, `3.31 MB` RAM) | `8.05 ms` (`0.25 ms/tok`, `-O3`) / `8.10 ms` (`0.25 ms/tok`, `-Oz`, `-21.6 KB` `.wasm`) | `5.18x` / `5.15x` | `qwen4-wasm-token-e2e-O3.json` (`f5220a3cdd6a42f6dfaf43da8fe8b189f5a521d220937506e7268f5d8aa5a573`) |
 | **Real ARM64 GB10 (`gx10-a5b5` Cortex-X925 NEON)** Qwen4 Hybrid E2E (`-O3`/`-Oz`) | `60.46 ms` (`1.89 ms/tok`, `3.31 MB` RAM) | **`7.24 ms` (`0.23 ms/tok`, `-O3`)** / `16.24 ms` (`0.51 ms/tok`, `-Oz`) | **`8.36x`** / `3.72x` | `gx10-arm64-qwen4-e2e-O3.json` (`f5220a3cdd6a42f6dfaf43da8fe8b189f5a521d220937506e7268f5d8aa5a573`) |
 | **Real ARM64 GB10** Bookends (`BF16` dot / `BF16->F32` / `argmax V=248k`) & GQA `c512` | `37.58 ms` / `9.19 ms` / `67.26 ms` / `15.20 ms` | `2.96 ms` / `1.75 ms` / `18.22 ms` / `4.63 ms` (`18.11 GOPS`, bit-identical) | `12.69x` / `5.26x` / `3.69x` / `3.28x` | `gx10-arm64-bookend-after.json` (`696311c391eb599779440ecd1c939c16e1bfdcf5d7f816ebf1039a9303efd948`) |
+| **Real ARM64 GB10** 4-Token Prefill GEMM `Q4_K pp64` / `Q8_0 pp256` (vs SIMD128 `dot1`, `#9174`) | `4.43 ms` / `14.87 ms` (`dot1`) | `3.37 ms` (`19.91 GOPS`) / `11.39 ms` (`23.57 GOPS`, bit-identical) | `1.315x` / `1.306x` | `gx10-arm64-prefill-gemm4.json` (`0562760775bd146821df28a552abd8c45038279e6cbce817c3ae285229794e56`) |
 
 ## Quality Enforcement (Sovereign Stack)
 
