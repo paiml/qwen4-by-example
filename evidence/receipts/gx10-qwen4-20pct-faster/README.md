@@ -11,5 +11,7 @@ apr=apr 0.80.0 (aprender main + PRs #9110-#9142)
 - `q4-qlora-competitor-baseline-gx10.json` — `PyTorch 2.12.1 + PEFT 0.19.1 + bitsandbytes 0.49.2` NF4 baseline
 - `q4-qlora-head2head-v2-gx10.json` — Interleaved ABAB `Qwen4QloraTensorCoreLayer` vs `bitsandbytes` (PRs `#9128`–`#9141`)
 - `q4-gb10-ptx-parity-receipt.json` — GB10 `sm_121a` PTX kernel parity suite
+- `q4-inference-head2head-gx10.json` (`40bb51c6fc15ea1d0b8493ed7b1c715cfe9f431e3f0de9f41a900831154804ff`) — Pillar 1 live 40-layer GB10 `sm_121a` CUDA decode head-to-head vs `llama.cpp` at measured `blk.40` MTP `alpha = 0.8000` (`Q8_0` `1.21x` / `67.98` vs `55.96`, `UD-Q4_K_M` `1.209x` / `69.83` vs `57.77`; prefill TTFT `pp512`/`pp2048`/`pp8192` in-progress pending dedicated prefill receipt)
+- `q4-qlora-cli-main-gx10-receipt.json` (`97e5499544a112ab50630dddd839e2069561ea3046bc01811bb69b3ed053ad07`) — Pillar 3 live `origin/main` (`e44a54166e`) `apr finetune --qlora --steps 50 --max-seq-len 512 --rank 16 --learning-rate 1e-3 --json` (`backend: "cuda"`, `loss 0.4521 -> 0.3604`, `frozen_base_bit_exact: true`, `0.2784s`)
 
-Note: Pillar 1 live full-model Qwen4-35B-A3B inference / serving (`#8079`) remains `NOT_RUN` in this bundle pending Pillar 1 GPU runner integration and `gx10` SSH recovery.
+Note: Prefill TTFT (`pp512`/`pp2048`/`pp8192`) head-to-head and full-model `apr serve` streaming receipts remain in-progress (`#8079`).
