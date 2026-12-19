@@ -69,6 +69,22 @@ Sanitized, full-SHA-256-verified receipts under [`evidence/receipts/embedded-was
 | **LIVE Jetson Orin Nano Super (`MAXN_SUPER`, `tegrastats` `VDD_IN`)** Qwen E2E / Qwen4 E2E (`-Oz`, Low-Load) | `0.2909 J/tok` @ `9.65 W` / `0.0292 J/tok` @ `10.87 W` | **`0.0909 J/tok` @ `8.97 W`** / **`0.0081 J/tok` @ `9.06 W`** | **`3.199x`** / **`3.61x`** efficiency | `jetson-qwen4-e2e-simd-Oz-idle-power.json` (`22a283b624d9ca065e58863d83569e3b658883fc50c2d558181cb54670e8e36a`) |
 | **4-Arch Fused `RMSNorm + Q8_K + bsums` (vs SIMD128 unfused, `#9224`)** | `12.88 ms` (x86), `5.28 ms` (M4), `21.09 ms` (Jetson) | `4.02 ms` (`18.65 GB/s` x86), `4.20 ms` (`17.83 GB/s` M4), `17.13 ms` (Jetson), bit-identical | **`3.207x`** (x86), **`1.258x`** (M4), **`1.231x`** (Jetson) | `qwen-wasm-rmsnorm-q8k-x86.json` (`dea2599cdd3861c8ec8ac4867778a652fe922f15134530a2dcf9dac7fa521182`) |
 
+## Multi-Hardware Parity Receipts (`evidence/receipts/multi-hardware-parity/SHA256SUMS`)
+
+Sanitized, full-SHA-256-verified multi-hardware receipts across NVIDIA RTX 4090, Hybrid GPU/CPU, Multi-GPU, Distributed GPU, Apple M4, AMD RDNA1/RDNA3, ROCm, and Intel Xeon AVX-512 (decode rates in bare tokens per second):
+
+| Hardware Target | Backend | Model | Status | `aprender` | `llama.cpp` | `ollama` | `unsloth` | Receipt (`SHA-256`) |
+|---|---|---|---|---:|---:|---:|---|---|
+| NVIDIA RTX 4090 (`lambda-labs`, `sm_89`) | CUDA Graph (`619` kernels) | `qwen2.5-coder-1.5b-instruct-q4_k_m.gguf` | `PASS` | `326.0` (`cos=0.9999`) | `483.89` (`0.6737x`) | `363.11` (`0.8978x`) | `NOT_RUN` | `cuda-rtx4090.json` (`0ad045afe04fa23c1c82584036ab2c36bcc439520ca4a48ba11f88527621396c`) |
+| Hybrid GPU/CPU (`lambda-labs`, RTX 4090 24G + 192G RAM) | Hybrid MoE offload (`#9221`) | `Qwen3.5-35B-A3B-UD-IQ4_XS` / `Qwen3-30B-A3B-Q4_K_M` | `NOT_RUN` | `NOT_RUN` (pending `#9221`) | `8.95` (`ngl20`) / `69.06` (`ngl24`) | `NOT_RUN` | `NOT_RUN` | `hybrid-rtx4090.json` (`a4d12d69de9f19e8e75f9093f0fdb939b1a3e21343dc29b769110cf6de47da05`) |
+| Multi-GPU (Single Host, `intel` 2x AMD W5700X 32G) | Multi-GPU sharding (`#9180`/`#9205`/`#9212`) | Qwen4 multi-GPU inference | `NOT_RUN` | `NOT_RUN` (pending `#9226`) | `NOT_RUN` | `NOT_RUN` | `NOT_RUN` | Pending (`#9226`) |
+| Distributed GPU (Multi-Node, `lambda-labs` + `gx10` 10G LAN) | Multi-node distributed (`#9180`/`#9205`/`#9212`) | Qwen4 multi-node inference | `NOT_RUN` | `NOT_RUN` (pending `#9226`) | `NOT_RUN` | `NOT_RUN` | `NOT_RUN` | Pending (`#9226`) |
+| Apple M4 (`mini`, 16GB Unified) | WGPU-Metal (F32 baseline) | `qwen2.5-coder-1.5b-instruct-q4_k_m.gguf` | `PASS` | `1.07` (`cos=0.9999`) | `86.23` (`0.0124x`) | `NOT_RUN` | `NOT_RUN` | `wgpu-apple-m4.json` (`a3e4f6ad269e17025b7bef431837f5ca2fd92fba8358e3d3849dd62a6cf67af3`) |
+| AMD RDNA1 W5700X (`intel`, `gfx1010`) | Mesa RADV Vulkan WGPU | `qwen2.5-coder-1.5b-instruct-q4_k_m.gguf` | `PASS` | `0.34` (`cos=0.9999`) | `0.0` (not measured) | `33.53` (`0.0101x`) | `NOT_RUN` | `wgpu-amd-w5700x.json` (`9c6f3f221b332942eb3845f3e4365b381fd63dd3d0057c25ce6a0d736b5a11fb`) |
+| AMD RDNA3 RX 7700S (`framework16`, NAVI33) | Mesa RADV Vulkan WGPU | `Qwen2.5-0.5B-Instruct-IQ4_XS.gguf` | `NOT_RUN` | `NOT_RUN` (`wgpu` build pending) | `114.63` (Zen4 CPU) | `NOT_RUN` | `NOT_RUN` | `amd-rdna3-framework16.json` (`eb36df0fb3b371a73ffee8291125eb2b3400bfded2a66db709b3a9676df73bb6`) |
+| AMD ROCm (`intel` / `framework16`) | Native ROCm HIP | Qwen inference | `NOT_RUN` | `NOT_RUN` (`libamdhip64` absent) | `NOT_RUN` | `NOT_RUN` | `NOT_RUN` | `rocm-not-run.json` (`9cd7df4f9fe48c92877cf4cb566c8d5463ef3d1b716e375e90f02ecd158eec86`) |
+| Intel Xeon W-3245 (`intel`, Cascade Lake) | CPU AVX-512 (`avx512_vnni`) | `qwen2.5-coder-1.5b-instruct-q4_k_m.gguf` | `PASS_BASELINE` | `7.9` (`126 ms` TTFT) | `7.83` (**`1.009x`**) | `NOT_RUN` | `NOT_RUN` | `intel-cpu-avx512.json` (`408e78222d173d9a1c5e089d345e5241667886223a7bf26c359b76b99009b746`) |
+
 ## Quality Enforcement (Sovereign Stack)
 
 Every PR and commit is gated by:

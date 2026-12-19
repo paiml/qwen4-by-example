@@ -66,6 +66,12 @@ scripts/ci-check-claims.sh
 {{#include ../../../evidence/receipts/embedded-wasm-simd128/SHA256SUMS}}
 ```
 
+`evidence/receipts/multi-hardware-parity/SHA256SUMS` (Multi-Hardware Parity receipts across NVIDIA RTX 4090 CUDA Graph, Hybrid GPU/CPU baselines, Apple M4 WGPU-Metal, AMD RDNA1 W5700X & RDNA3 RX 7700S `framework16`, ROCm `NOT_RUN`, and Intel Xeon AVX-512):
+
+```text
+{{#include ../../../evidence/receipts/multi-hardware-parity/SHA256SUMS}}
+```
+
 ### P0-A Top-10 Logit Reference (`Q8_0`, `tok32`, `llama.cpp@0a59041a37`)
 
 ```tsv
