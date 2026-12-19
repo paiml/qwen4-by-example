@@ -23,6 +23,7 @@ executed on Node.js v22.13.1 (V8 WASM SIMD128).
   - `agy/wasm32-simd128-prefill-q6k-q4k-f32` (`b6566a2ca5`, `paiml/aprender#9186`) — WASM SIMD128 4-token batched prompt-prefill `Q6_K×f32` & `Q4_K×f32` GEMM (Apple M4 `2.051x` / `31.63 GOPS`, ARM64 GB10 `1.999x` / `28.22 GOPS`, x86_64 `1.489x` / `11.69 GOPS` over SIMD128 `dot1`)
   - `agy/wasm32-simd128-prefill-q5k-q80-f32` (`16f4919e79`, `paiml/aprender#9201`) — WASM SIMD128 4-token batched prompt-prefill `Q5_K×f32` & `Q8_0×f32` GEMM (`Q8_0×f32 pp256` `8.780x` / `38.88 GOPS` Apple M4, `7.542x` / `31.06 GOPS` ARM64 GB10, `7.096x` / `18.91 GOPS` x86_64; `Q5_K×f32 pp256` `2.464x` x86_64 / `2.239x` / `28.52 GOPS` M4 / `2.175x` / `24.97 GOPS` GB10)
   - `agy/wasm32-simd128-fused-rmsnorm-q8` (`00c7d009ea`, `paiml/aprender#9216`) — WASM SIMD128 fused `RMSNorm` + `Q8_0` in-place quantization (zero intermediate `norm` buffer; `1.842x` x86_64, `1.436x` / `19.90 GB/s` Apple M4, `1.207x` / `12.62 GB/s` ARM64 GB10 over SIMD128 unfused, bit-identical)
+  - `agy/wasm32-simd128-fused-rmsnorm-q8k` (`dc9e80f2b1`, `paiml/aprender#9224`) — WASM SIMD128 fused `RMSNorm` + `Q8_K` + `bsums` in-place quantization (zero intermediate `norm` buffer; 4-arch live silicon: `3.207x` x86_64, `1.258x` Apple M4, `1.231x` Jetson Orin Nano Super, `1.028x` ARM64 GB10 over SIMD128 unfused, bit-identical)
 - **Artifacts**:
   - `qwen-jetson-wasm-before.json` — scalar baseline (`Q4_K×Q8_K`, `Q4_K×Q8_K` bsums, `Q8_0×Q8_0`)
   - `qwen-jetson-wasm-final.json` — WASM SIMD128 + `wasm-opt -O3` (`2.34x`, `2.71x`, `6.96x` speedup; bit-identical `Q8_0` checksum)
@@ -52,4 +53,6 @@ executed on Node.js v22.13.1 (V8 WASM SIMD128).
   - Status: **LIVE CAPTURED** on **NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super** (L4T `R36.5.0`, `NV Power Mode: MAXN_SUPER`, live `/usr/bin/tegrastats` `VDD_IN` via `ina3221/1-0040`, Node v22.13.1 V8 WASM SIMD128, concurrent CI load):
     - `jetson-qwen-e2e-before-power.json` / `jetson-qwen-e2e-after-power.json` — Qwen multi-layer E2E (`2.865x` throughput, `2.900x` energy efficiency `tok/s/W`, `11.34 -> 11.20 W`, `0.4020 -> 0.1386 J/tok`)
     - `jetson-qwen4-e2e-before-power.json` / `jetson-qwen4-e2e-simd-O3-power.json` / `jetson-qwen4-e2e-simd-Oz-power.json` — Qwen4 token-in -> token-out E2E (`3.091x` throughput and `3.091x` energy efficiency at `-O3`, `11.36 W`, `0.0323 -> 0.0104 J/tok`; `1.703x` at `-Oz`)
+    - Uncontended low-load (`8.97–9.45 W`): `jetson-qwen-e2e-{before,after}-idle-power.json` (`3.199x` efficiency, `0.2909 -> 0.0909 J/tok`) and `jetson-qwen4-e2e-{before,simd-O3,simd-Oz}-idle-power.json` (`3.51x` at `-O3`, `3.61x` at `-Oz`, `0.0081 J/tok`)
+    - `qwen-wasm-rmsnorm-q8k-x86.json` / `mini-m4-rmsnorm-q8k-fused.json` / `gx10-arm64-rmsnorm-q8k-fused.json` / `jetson-rmsnorm-q8k-fused.json` — 4-arch fused `RMSNorm + Q8_K + bsums` (`#9224`, bit-identical)
   - Ready-to-run zero-Python telemetry harness: `scripts/run-jetson-wasm-power.sh` (`--self-test` verified).
