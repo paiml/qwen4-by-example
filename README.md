@@ -42,7 +42,7 @@ Sanitized, full-SHA-256-verified receipts under [`evidence/receipts/gx10-qwen4-2
 
 ## Embedded WASM SIMD128 Qwen & Qwen4 GDN Receipts (`wasm32-unknown-unknown`, `+simd128`)
 
-Sanitized, full-SHA-256-verified receipts under [`evidence/receipts/embedded-wasm-simd128/SHA256SUMS`](evidence/receipts/embedded-wasm-simd128/SHA256SUMS) (Node.js v22.13.1 V8 WASM SIMD128, `wasm-opt -O3`; live Jetson on-device `tegrastats` power telemetry remains `NOT_RUN` pending Jetson LAN recovery):
+Sanitized, full-SHA-256-verified receipts under [`evidence/receipts/embedded-wasm-simd128/SHA256SUMS`](evidence/receipts/embedded-wasm-simd128/SHA256SUMS) (Node.js v22.13.1 V8 WASM SIMD128, `wasm-opt -O3`, including **LIVE NVIDIA Jetson Orin Nano Super** `/usr/bin/tegrastats` `VDD_IN` power telemetry):
 
 | Kernel / Workload | Before (Scalar) | After (WASM SIMD128) | Speedup | Receipt (`SHA-256`) |
 |---|---|---|---|---|
@@ -66,6 +66,7 @@ Sanitized, full-SHA-256-verified receipts under [`evidence/receipts/embedded-was
 | **3-Arch 4-Token Prefill `Q6_K×f32` / `Q4_K×f32` (`pp256` vs SIMD128 `dot1`, `#9186`)** | `17.43 ms` / `17.44 ms` (M4), `19.72 ms` / `18.89 ms` (GB10) | `8.98 ms` (`29.88 GOPS`) / `8.50 ms` (`31.57 GOPS`) M4; `9.86 ms` (`27.22 GOPS`) / `9.51 ms` (`28.22 GOPS`) GB10 | **`1.940x` / `2.051x`** (M4), **`1.999x` / `1.985x`** (GB10) | `mini-m4-prefill-f32-gemm4.json` (`62e332626ee57410025e6ebe0a0d19eff70aeeaf6c81be94e3aff76f5f2fe115`) |
 | **3-Arch 4-Token Prefill `Q5_K×f32` / `Q8_0×f32` (`pp256`, `#9201`)** | `21.07 ms` / `60.62 ms` (M4), `23.38 ms` / `65.19 ms` (GB10) | `9.41 ms` (`28.52 GOPS`) / `6.90 ms` (`38.88 GOPS`) M4; `10.75 ms` (`24.97 GOPS`) / `8.64 ms` (`31.06 GOPS`) GB10 | **`2.239x` / `8.780x`** (M4), **`2.175x` / `7.542x`** (GB10) | `mini-m4-prefill-q5k-q80-gemm4.json` (`91e26ac66a04fe7d9f0e77d08293d724a49182917eb25cbfc64e77da779127e5`) |
 | **3-Arch Fused `RMSNorm + Q8_0` In-Place (vs SIMD128 unfused, `#9216`)** | `14.38 ms` (x86), `5.40 ms` (M4), `7.18 ms` (GB10) | `7.81 ms` (x86), `3.76 ms` (`19.90 GB/s`, M4), `5.95 ms` (`12.62 GB/s`, GB10), bit-identical | **`1.842x`** (x86), **`1.436x`** (M4), **`1.207x`** (GB10) | `mini-m4-rmsnorm-q8-fused.json` (`64963199f4b686d489395913460938d019a9434439cde0afb4f4d164522ebc5f`) |
+| **LIVE Jetson Orin Nano Super (`MAXN_SUPER`, `tegrastats` `VDD_IN`)** Qwen E2E / Qwen4 E2E (`-O3`) | `0.4020 J/tok` @ `11.34 W` / `0.0323 J/tok` @ `11.36 W` | **`0.1386 J/tok` @ `11.20 W`** / **`0.0104 J/tok` @ `11.36 W`** | **`2.900x`** / **`3.091x`** efficiency | `jetson-qwen4-e2e-simd-O3-power.json` (`a73196a167624f88b4e08329f152d452f167b9e92877d7b6326b7f04075dfe8f`) |
 
 ## Quality Enforcement (Sovereign Stack)
 
