@@ -54,6 +54,7 @@ Sanitized, full-SHA-256-verified receipts under [`evidence/receipts/embedded-was
 | Qwen4-35B-A3B 40-Layer HC (`S=4, D=2048`) & QSA Attention | `1.961 ms` / 40 layers | `1.725 ms` / 40 layers (bit-identical checksum, `1.19 MB` RAM) | `1.14x` | `qwen4-hc-wasm-simd128.json` (`b48340909a1edb0c4bc75edbe89eb95ad6c0a3c0587b7521a3e64b81f3ec1c76`) |
 | `Q8_K` / `Q8_0` Act Quant, `bsums`, Zero-Alloc `RMSNorm` (`D=2048 × 400`) | `4.14 ms` / `4.12 ms` / `0.25 ms` / `0.48 ms` | `0.94 ms` / `1.07 ms` / `0.05 ms` / `0.23 ms` (all bit-identical, `-7.6 KB` `.wasm`) | `4.40x` / `3.86x` / `5.04x` / `2.13x` | `qwen-wasm-act-quant-norm.json` (`550a978549b7cea7b3b9dbb1a8d22db9fbb531b01fe2c099c38c2fd939f679f6`) |
 | `Q4_0×Q8_0` / `Q5_K×f32` (`1024×1024 × 40`, full quant zoo) | `30.53 ms` / `47.46 ms` | `5.32 ms` (`15.77 GOPS`, bit-identical) / `11.63 ms` (`7.21 GOPS`) | `5.74x` / `4.08x` | `qwen-wasm-q40-q5k.json` (`06a955c80b33fae0a6d2f6617ceb4a388d66a06c307bace67ca8eda21a4f4540`) |
+| `RoPE` (`D=64×100k`) / `SwiGLU` (`4096×2k`) / `Softmax` (`4096×2k`) (`#9165`) | `4.84 ms` / `52.26 ms` / `61.20 ms` | `1.40 ms` / `16.03 ms` / `22.22 ms` (`max_abs_err=2.38e-7`, `1.13 MB` RAM) | `3.45x` / `3.26x` / `2.75x` | `qwen-wasm-rope-swiglu-softmax.json` (`0c4a0dbfd7e713e68d2bf2de97a74a665cd672c3701713b18a7548f0684cdd99`) |
 
 ## Quality Enforcement (Sovereign Stack)
 
