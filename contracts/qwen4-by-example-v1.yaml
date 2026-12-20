@@ -1,107 +1,102 @@
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   created: "2026-12-18"
   author: PAIML Engineering
-  registry: true
+  kind: pattern
   references:
     - "book/book.toml"
     - "Cargo.toml"
     - ".github/workflows/ci.yml"
     - ".github/workflows/deploy-pages.yml"
+    - "contracts/qwen4-by-example-readme-v1.yaml"
   description: >
     qwen4-by-example: Provable contract for the Qwen4 by Example mdBook, runnable examples,
     hermetic CI gates, isolated Pages deployment, and Sovereign Stack quality enforcement.
-  contract: qwen4-by-example
-  status: enforced
-  title: "Qwen4 by Example Build and Verification Contract"
-  tool: mdbook
-  mdbook_version: "0.5.2"
-  source: book/
-  config: book/book.toml
-  summary: book/src/SUMMARY.md
-  output: book/book/
-  deploy: GitHub Pages via .github/workflows/deploy-pages.yml (actions/deploy-pages)
-  workflow: .github/workflows/ci.yml
-  deploy_workflow: .github/workflows/deploy-pages.yml
 
-description: |
-  Provable contract for paiml/qwen4-by-example.
+equations:
+  book_build_integrity:
+    formula: "exit_code(mdbook build book) == 0 AND all_includes_resolve(book/src/) AND placeholders(book/src/) == empty"
+    domain: "book/book.toml, book/src/SUMMARY.md, and all markdown chapters under book/src/"
+    codomain: "{PASS, FAIL}"
+    invariants:
+      - "book/book.toml exists next to book/ output and is valid TOML"
+      - "book/src/SUMMARY.md exists and every referenced markdown file exists on disk"
+      - "Zero placeholder markers (TODO/TBD/WIP) appear in book/src/"
+  golden_example_bijection:
+    formula: "∀ e ∈ examples/*.rs: stdout(e) == golden(e) AND |examples| == |tests/golden/*.stdout|"
+    domain: "Runnable examples in examples/ and golden snapshots in tests/golden/"
+    codomain: "{PASS, FAIL}"
+    invariants:
+      - "cargo test --locked --offline passes with zero warnings"
+      - "cargo llvm-cov --locked --offline --lib --fail-under-lines 100 passes"
+  sovereign_ci_hygiene:
+    formula: "∀ s ∈ scripts/ci-*.sh: bash_n(s) == 0 AND shellcheck(s) == 0 AND bashrs(s) == 0 AND self_test(s) == 0"
+    domain: "CI scripts under scripts/ and contracts under contracts/"
+    codomain: "{PASS, FAIL}"
+    invariants:
+      - "pmat comply check exits 0"
+      - "pv validate and pv lint exit 0 on contracts/"
 
-  FALSIFY-Q4BE-001: mdbook build book exits non-zero (bound: ci.yml#shell-and-book/Build mdBook)
-  FALSIFY-Q4BE-002: Any {{#include}} directive targets a missing file or empty anchor (bound: ci.yml#shell-and-book/Run self-testing CI checkers)
-  FALSIFY-Q4BE-003: Crate library line coverage drops below 100% (bound: ci.yml#rust-and-coverage/Enforce 100% library line coverage)
-  FALSIFY-Q4BE-004: Any CI script fails --self-test, bash -n, shellcheck, or bashrs lint (bound: ci.yml#shell-and-book + ci.yml#sovereign-stack-gates)
-  FALSIFY-Q4BE-005: pmat comply check fails (bound: ci.yml#sovereign-stack-gates/Enforce pmat comply)
-  FALSIFY-Q4BE-006: Any placeholder text (TODO/TBD/WIP) appears in book/src (bound: ci.yml#shell-and-book/Run self-testing CI checkers)
-  FALSIFY-Q4BE-007: Any example stdout drifts from tests/golden/*.stdout or breaks bijection (bound: ci.yml#rust-and-coverage/Unit & integration tests)
-  FALSIFY-Q4BE-008: pv validate or pv lint fails on contracts/qwen4-by-example-v1.yaml (bound: ci.yml#sovereign-stack-gates/Validate & lint provable contracts (pv))
-  FALSIFY-Q4BE-009: Any book/src apr CLI verb reference is absent from apr 0.80.0 --help catalog (bound: ci.yml#shell-and-book/Run self-testing CI checkers)
+proof_obligations:
+  - id: Q4BE-INV-001
+    type: invariant
+    property: "mdBook builds cleanly with zero broken includes or placeholders"
+    formal: "exit_code(mdbook build book) == 0 ∧ includes_valid ∧ placeholders == ∅"
+    applies_to: book_build_integrity
+  - id: Q4BE-INV-002
+    type: invariant
+    property: "100% library line coverage and exact golden stdout bijection"
+    formal: "line_coverage(lib) == 100% ∧ bijection(examples, tests/golden)"
+    applies_to: golden_example_bijection
+  - id: Q4BE-INV-003
+    type: invariant
+    property: "All CI scripts are zero-Python, lint-clean, and self-testing"
+    formal: "∀ s ∈ scripts/ci-*.sh: self_test(s) == 0 ∧ lint_clean(s)"
+    applies_to: sovereign_ci_hygiene
 
-invariants:
-  structure:
-    - "book/book.toml exists next to book/ output and is valid TOML"
-    - "book/src/SUMMARY.md exists and every referenced markdown file exists on disk"
-    - "contracts/qwen4-by-example-v1.yaml passes pv validate and pv lint"
-    - ".github/workflows/ci.yml enforces Sovereign Stack gates with read-only permissions"
-    - ".github/workflows/deploy-pages.yml deploys GitHub Pages strictly on push:main / workflow_dispatch"
-
-  quality:
-    - "cargo test --locked passes with zero warnings"
-    - "cargo llvm-cov --lib --fail-under-lines 100 passes"
-    - "pmat comply check exits 0"
-    - "All scripts under scripts/ pass --self-test, bash -n, shellcheck, and bashrs lint"
-
-preconditions:
-  - "Rust toolchain pinned in rust-toolchain.toml is installed"
-  - "mdbook, pv, pmat, bashrs, shellcheck, and cargo-llvm-cov are available"
-
-postconditions:
-  - "book/book/index.html is generated cleanly"
-  - "All Sovereign Stack quality gates exit 0"
-
-falsification:
+falsification_tests:
   - id: FALSIFY-Q4BE-001
-    condition: "mdbook build book exits non-zero"
-    ci_binding: ".github/workflows/ci.yml#shell-and-book/Build mdBook"
-    severity: P0
-    action: reject_push
+    rule: "mdBook build fails"
+    prediction: "mdbook build book exits non-zero on broken SUMMARY.md or syntax"
+    test: "mdbook build book"
+    if_fails: "Broken book HTML would ship to GitHub Pages"
   - id: FALSIFY-Q4BE-002
-    condition: "Any {{#include}} directive targets a missing file or empty anchor"
-    ci_binding: ".github/workflows/ci.yml#shell-and-book/Run self-testing CI checkers"
-    severity: P0
-    action: reject_push
+    rule: "Broken {{#include}} directive accepted"
+    prediction: "Any {{#include}} targeting a missing file or empty anchor fails ci-check-includes.sh"
+    test: "scripts/ci-check-includes.sh --self-test && scripts/ci-check-includes.sh"
+    if_fails: "Handbook chapters silently omit verified code snippets"
   - id: FALSIFY-Q4BE-003
-    condition: "Crate library coverage < 100%"
-    ci_binding: ".github/workflows/ci.yml#rust-and-coverage/Enforce 100% library line coverage"
-    severity: P0
-    action: reject_push
+    rule: "Library line coverage drops below 100%"
+    prediction: "cargo llvm-cov --locked --offline --lib --fail-under-lines 100 exits non-zero"
+    test: "cargo llvm-cov --locked --offline --lib --fail-under-lines 100"
+    if_fails: "Untested library code enters the handbook crate"
   - id: FALSIFY-Q4BE-004
-    condition: "Any scripts/ci-*.sh fails --self-test, bash -n, shellcheck, or bashrs lint"
-    ci_binding: ".github/workflows/ci.yml#shell-and-book/Shell syntax & shellcheck + ci.yml#sovereign-stack-gates/Enforce bashrs lint"
-    severity: P0
-    action: reject_push
+    rule: "CI script fails syntax, shellcheck, bashrs lint, or --self-test"
+    prediction: "bash -n, shellcheck -S error, bashrs lint --level error, or --self-test exits non-zero"
+    test: "find scripts -type f -name '*.sh' -exec bash -n {} + && find scripts -type f -name '*.sh' -exec shellcheck -S error {} +"
+    if_fails: "Unverified or non-deterministic shell scripts run in CI"
   - id: FALSIFY-Q4BE-005
-    condition: "pmat comply check fails"
-    ci_binding: ".github/workflows/ci.yml#sovereign-stack-gates/Enforce pmat comply"
-    severity: P0
-    action: reject_push
+    rule: "pmat comply check fails"
+    prediction: "pmat comply check exits non-zero on compliance regressions"
+    test: "pmat comply check --checks CB-060,CB-302,CB-1204,CB-1324,CB-2131,CB-2132,CB-2133,CB-2135,CB-2136,CB-2145"
+    if_fails: "Repository drifts from Sovereign Stack hygiene gates"
   - id: FALSIFY-Q4BE-006
-    condition: "Placeholder text (TODO/TBD/WIP) appears in book/src"
-    ci_binding: ".github/workflows/ci.yml#shell-and-book/Run self-testing CI checkers"
-    severity: P0
-    action: reject_push
+    rule: "Placeholder text (TODO/TBD/WIP) appears in book/src"
+    prediction: "ci-check-chapters.sh exits non-zero when TODO/TBD/WIP is planted"
+    test: "scripts/ci-check-chapters.sh --self-test && scripts/ci-check-chapters.sh"
+    if_fails: "Unfinished placeholder prose ships in the published handbook"
   - id: FALSIFY-Q4BE-007
-    condition: "Any example stdout drifts from tests/golden/*.stdout or breaks bijection"
-    ci_binding: ".github/workflows/ci.yml#rust-and-coverage/Unit & integration tests (including golden bijection)"
-    severity: P0
-    action: reject_push
+    rule: "Example stdout drifts from tests/golden/*.stdout or breaks bijection"
+    prediction: "tests/golden.rs fails on 1-byte output drift or missing golden snapshot"
+    test: "cargo test --locked --offline"
+    if_fails: "Handbook examples produce stale or wrong output"
   - id: FALSIFY-Q4BE-008
-    condition: "pv validate or pv lint fails on contracts/qwen4-by-example-v1.yaml"
-    ci_binding: ".github/workflows/ci.yml#sovereign-stack-gates/Validate & lint provable contracts (pv)"
-    severity: P0
-    action: reject_push
+    rule: "pv validate or pv lint fails on contracts/"
+    prediction: "pv validate and pv lint exit non-zero on invalid contract YAML"
+    test: "pv validate contracts/qwen4-by-example-v1.yaml && pv lint contracts/"
+    if_fails: "Provable contract schema regresses silently"
   - id: FALSIFY-Q4BE-009
-    condition: "Any apr CLI verb referenced in book/src is absent from pinned apr 0.80.0 --help"
-    ci_binding: ".github/workflows/ci.yml#shell-and-book/Run self-testing CI checkers (ci-check-cli-verbs.sh)"
-    severity: P0
-    action: reject_push
+    rule: "apr CLI verb referenced in book/src is absent from pinned apr 0.80.0 --help"
+    prediction: "ci-check-cli-verbs.sh exits non-zero on unverified CLI verb"
+    test: "scripts/ci-check-cli-verbs.sh --self-test && scripts/ci-check-cli-verbs.sh"
+    if_fails: "Handbook documents nonexistent apr CLI commands"
