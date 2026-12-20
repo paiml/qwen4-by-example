@@ -1,0 +1,84 @@
+metadata:
+  version: "1.0.0"
+  created: "2026-12-20"
+  author: PAIML Engineering
+  kind: pattern
+  references:
+    - "README.md"
+    - "scripts/ci-check-cited-hashes.sh"
+    - "scripts/ci-check-claims.sh"
+    - "scripts/ci-check-receipts.sh"
+    - "scripts/ci-check-readme-structure.sh"
+    - ".github/workflows/ci.yml"
+  description: >
+    Provable README contract for paiml/qwen4-by-example: enforces YAML frontmatter,
+    structural integrity, balanced GFM tables, tagged code fences, live handbook URL,
+    SHA-256 receipt hash provenance, and exact measured-claim parity in README.md.
+
+entity:
+  type: readme
+  ref: README.md
+
+equations:
+  readme_structure_valid:
+    formula: "has_frontmatter(README.md) AND count_h1 == 1 AND level_skips == 0 AND tables_balanced AND fences_tagged AND placeholders == empty AND live_url_present"
+    domain: "README.md at repository root"
+    codomain: "{PASS, FAIL}"
+    invariants:
+      - "YAML frontmatter declares schema_version, kind: readme, and non-empty entrypoints"
+      - "Exactly one H1 heading and zero heading-level skips outside fenced code blocks"
+      - "All GFM tables have balanced column counts and all code fences carry explicit language tags"
+      - "Zero TODO/TBD/WIP placeholders and live handbook URL https://paiml.github.io/qwen4-by-example/ present"
+  readme_hash_provenance:
+    formula: "∀ h ∈ sha256_64hex(README.md): ∃ f ∈ evidence/: sha256sum(f) == h"
+    domain: "All 64-hex SHA-256 digests cited in README.md and all files under evidence/"
+    codomain: "{PASS, FAIL}"
+    invariants:
+      - "At least one 64-hex SHA-256 digest is cited (anti-vacuity)"
+      - "Every cited 64-hex digest matches an actual committed file under evidence/"
+  readme_claim_parity:
+    formula: "table(README.md, gx10_measured_table) == table(measured-summary-table.md, gx10_measured_table) AND unbacked_tok_s == empty"
+    domain: "README.md and evidence/receipts/gx10-0.80.0-real/measured-summary-table.md"
+    codomain: "{PASS, FAIL}"
+    invariants:
+      - "README.md measured summary table matches measured-summary-table.md cell-for-cell"
+      - "All committed receipt directories pass SHA256SUMS verification"
+
+proof_obligations:
+  - id: Q4R-INV-001
+    type: invariant
+    property: "README.md frontmatter, heading hierarchy, GFM tables, code fences, and live URL are valid"
+    formal: "readme_structure_valid(README.md) == PASS"
+    applies_to: readme_structure_valid
+  - id: Q4R-INV-002
+    type: invariant
+    property: "Every 64-hex SHA-256 hash cited in README.md resolves to a committed file under evidence/"
+    formal: "∀ h ∈ cited_hashes(README.md): h ∈ sha256(evidence/**)"
+    applies_to: readme_hash_provenance
+  - id: Q4R-INV-003
+    type: invariant
+    property: "README.md measured claims match verified receipts with zero unbacked throughput claims"
+    formal: "readme_claim_parity(README.md) == PASS ∧ receipts_valid(evidence/)"
+    applies_to: readme_claim_parity
+
+falsification_tests:
+  - id: FALSIFY-Q4R-001
+    rule: "README.md structural defect accepted (missing frontmatter, multiple H1, level skip, unbalanced table, untagged fence, TODO/TBD/WIP, or missing live URL)"
+    prediction: "scripts/ci-check-readme-structure.sh --self-test catches every planted structural defect and exits 0 on valid README.md"
+    test: "scripts/ci-check-readme-structure.sh --self-test && scripts/ci-check-readme-structure.sh"
+    if_fails: "Malformed or unindexed README.md ships without failing CI"
+  - id: FALSIFY-Q4R-002
+    rule: "README.md cites a 64-hex SHA-256 hash not backed by any file under evidence/"
+    prediction: "scripts/ci-check-cited-hashes.sh --self-test rejects planted bad hash and verifies all real hashes"
+    test: "scripts/ci-check-cited-hashes.sh --self-test && scripts/ci-check-cited-hashes.sh"
+    if_fails: "Hallucinated or stale receipt digests appear in README.md"
+  - id: FALSIFY-Q4R-003
+    rule: "README.md measured table drifts from evidence/receipts or contains unbacked numeric tok/s claim"
+    prediction: "scripts/ci-check-claims.sh --self-test rejects drifted cell and unbacked tok/s claim"
+    test: "scripts/ci-check-claims.sh --self-test && scripts/ci-check-claims.sh"
+    if_fails: "README.md benchmark table diverges from measured evidence"
+  - id: FALSIFY-Q4R-004
+    rule: "Committed receipt SHA256SUMS or receipt integrity fails"
+    prediction: "scripts/ci-check-receipts.sh --self-test rejects tampered receipts and verifies all committed SHA256SUMS"
+    test: "scripts/ci-check-receipts.sh --self-test && scripts/ci-check-receipts.sh"
+    if_fails: "Corrupted or unverified evidence receipts back README.md claims"

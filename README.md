@@ -1,3 +1,13 @@
+---
+schema_version: "1.0"
+kind: readme
+entrypoints:
+  - "https://paiml.github.io/qwen4-by-example/"
+  - "contracts/qwen4-by-example-readme-v1.yaml"
+  - "contracts/qwen4-by-example-v1.yaml"
+  - "book/src/SUMMARY.md"
+---
+
 # Qwen4 by Example
 
 ![Qwen4 by Example — Sovereign Rust Workflows with aprender 0.80.0](book/src/assets/hero.png)
@@ -103,7 +113,7 @@ Sanitized, full-SHA-256-verified multi-hardware receipts across NVIDIA RTX 4090,
 
 Every PR and commit is gated by:
 - **`tests/golden.rs`** — prebuilt example execution, dynamic bijection with `tests/golden/*.stdout`, and 1-byte tempdir falsifier (`FALSIFY-Q4BE-007`)
-- **`pv validate` + `pv lint`** — provable YAML contract verification (`contracts/qwen4-by-example-v1.yaml`)
+- **`pv validate` + `pv lint`** — provable YAML contract verification (`contracts/qwen4-by-example-v1.yaml`, `contracts/qwen4-by-example-readme-v1.yaml`)
 - **`pmat comply`** — continuous compliance and hygiene enforcement
 - **`cargo llvm-cov --lib --fail-under-lines 100`** — 100% library line coverage
 - **`cargo deny check`** — supply-chain, license, and advisory audit
@@ -112,8 +122,12 @@ Every PR and commit is gated by:
 ## Quick Start
 
 ```bash
-cargo build --locked --examples
-cargo test --locked
-cargo llvm-cov --lib --fail-under-lines 100
+cargo fetch --locked
+cargo deny check
+cargo fmt --all -- --check
+cargo clippy --locked --offline --all-targets -- -D warnings
+cargo build --locked --offline --examples
+cargo test --locked --offline
+cargo llvm-cov --locked --offline --lib --fail-under-lines 100
 mdbook build book
 ```

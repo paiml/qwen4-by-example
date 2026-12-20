@@ -87,6 +87,8 @@ jobs:
           scripts/ci-check-chapters.sh
           scripts/ci-check-claims.sh --self-test
           scripts/ci-check-claims.sh
+          scripts/ci-check-readme-structure.sh --self-test
+          scripts/ci-check-readme-structure.sh
       - name: Build mdBook
         run: mdbook build book
 
@@ -121,7 +123,8 @@ jobs:
       - name: Validate & lint provable contracts (pv)
         run: |
           pv validate contracts/qwen4-by-example-v1.yaml
-          pv lint contracts/qwen4-by-example-v1.yaml
+          pv validate contracts/qwen4-by-example-readme-v1.yaml
+          pv lint contracts/
       - name: Enforce pmat comply
         env:
           GH_TOKEN: ${{ github.token }}
