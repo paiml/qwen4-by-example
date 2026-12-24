@@ -4,7 +4,9 @@ set -euo pipefail
 # Verify hardware receipts under evidence/receipts/:
 # 1. Every top-level bundle directory MUST contain SHA256SUMS (no unhashed dirs)
 # 2. Strict SHA256SUMS bijection (every file in every bundle listed & verified)
-# 3. Immutability of gx10-0.80.0/ data files against origin/main (fail-closed if ref missing)
+# 3. Immutability of gx10-0.80.0/ data files against origin/main (fail-closed if ref missing).
+#    A file may differ only by an old/new digest pair listed in evidence/receipts/REDACTIONS;
+#    every listed pair must still match, and the list must be the one pinned below.
 # 4. Strict pinned version anchor (^apr=apr 0\.80\.0 ) and exact apr_bin_sha256
 # 5. Structured receipt verdict/exit-code schema for EVERY bundle dir except legacy gx10-0.80.0
 # 6. Mechanical re-derivation of raw/*.stats from raw/*.smaps + raw/*.out (anon <= rss)
@@ -14,6 +16,9 @@ set -euo pipefail
 PIN_VERSION="0.80.0"
 PIN_ANCHOR_RE="^apr=apr 0\\.80\\.0 "
 PIN_APR_BIN_SHA256="7c6cc229c31c82eec1ef6627d7fa8855165e72792ecbb773e3bd6645d37c99a1"
+# One redaction per line: <old sha256> <new sha256> redacted <path>
+REDACTIONS="evidence/receipts/REDACTIONS"
+REDACTIONS_SHA256="a672b098a014b39a1cea9594d345aa546dd637fc9578f8756a550f777e4e5eb3"
 
 safe_cleanup() {
     local dir="$1"
@@ -377,6 +382,35 @@ verify_summary_table_derivation() {
     return "$fail"
 }
 
+verify_redactions() {
+    local repo_root="$1"
+    local base_ref="$2"
+    local pin="$3"
+    local list="$repo_root/$REDACTIONS"
+    local old="" new="" why="" rel="" base_hash="" cur_hash="" fail=0
+
+    if [ -n "$pin" ] && ! printf '%s  %s\n' "$pin" "$list" | sha256sum -c --status - 2>/dev/null; then
+        printf 'FAIL: %s is missing or is not the list pinned in this check\n' "$REDACTIONS" >&2
+        return 1
+    fi
+    [ -f "$list" ] || return 0
+
+    while read -r old new why rel; do
+        case "$old" in "" | \#*) continue ;; esac
+        cur_hash="$(sha256sum "$repo_root/$rel" 2>/dev/null | awk '{print $1}')"
+        base_hash="$(git -C "$repo_root" show "${base_ref}:${rel}" 2>/dev/null | sha256sum | awk '{print $1}')"
+        if [ "$why" != "redacted" ] || [ "$cur_hash" != "$new" ]; then
+            printf 'FAIL: listed redaction no longer matches: %s\n' "$rel" >&2
+            fail=1
+        elif [ "$base_hash" != "$old" ] && [ "$base_hash" != "$new" ]; then
+            printf 'FAIL: listed redaction names the wrong old digest: %s\n' "$rel" >&2
+            fail=1
+        fi
+    done < "$list"
+
+    return "$fail"
+}
+
 verify_legacy_immutability() {
     local repo_root="$1"
     local base_ref="$2"
@@ -405,7 +439,8 @@ verify_legacy_immutability() {
         fi
         base_hash="$(git -C "$repo_root" show "${base_ref}:${rel}" | sha256sum | awk '{print $1}')"
         cur_hash="$(sha256sum "$repo_root/$rel" | awk '{print $1}')"
-        if [ "$base_hash" != "$cur_hash" ]; then
+        if [ "$base_hash" != "$cur_hash" ] &&
+            ! grep -Fxq "$base_hash $cur_hash redacted $rel" "$repo_root/$REDACTIONS" 2>/dev/null; then
             printf 'FAIL: immutable legacy receipt modified vs %s: %s\n' "$base_ref" "$rel" >&2
             fail=1
         fi
@@ -418,6 +453,7 @@ check_receipts() {
     local root="$1"
     local repo_root="${2:-.}"
     local base_ref="${3:-origin/main}"
+    local pin="${4:-}"
     local dirs=0
     local fail=0
     local subdir=""
@@ -468,6 +504,9 @@ check_receipts() {
 
     if [ -n "$base_ref" ]; then
         if ! verify_legacy_immutability "$repo_root" "$base_ref"; then
+            fail=1
+        fi
+        if ! verify_redactions "$repo_root" "$base_ref" "$pin"; then
             fail=1
         fi
     fi
@@ -614,6 +653,28 @@ run_self_test() {
         rc=1
     fi
 
+    # 10b. The same edit passes once listed; a list off its pin and a stale pair are rejected
+    local rel="evidence/receipts/gx10-0.80.0/host-and-shards.txt"
+    local run=("$tmpdir/immut/evidence/receipts" "$tmpdir/immut" "origin/main")
+    local old="" new="" pin=""
+    old="$(git -C "$tmpdir/immut" show "origin/main:$rel" | sha256sum | awk '{print $1}')"
+    new="$(sha256sum "$tmpdir/immut/$rel" | awk '{print $1}')"
+    printf '%s %s redacted %s\n' "$old" "$new" "$rel" > "$tmpdir/immut/$REDACTIONS"
+    pin="$(sha256sum "$tmpdir/immut/$REDACTIONS" | awk '{print $1}')"
+    if ! check_receipts "${run[@]}" "$pin" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: listed redaction was rejected\n' >&2
+        rc=1
+    fi
+    if check_receipts "${run[@]}" "$zero_sha" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: a list off its pinned digest was not rejected\n' >&2
+        rc=1
+    fi
+    git -C "$tmpdir/immut" checkout -q origin/main -- evidence
+    if check_receipts "${run[@]}" "$pin" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: a listed pair that no longer matches was not rejected\n' >&2
+        rc=1
+    fi
+
     # 11. Valid bundle with consistent raw stats/smaps/out accepted
     mkdir -p "$tmpdir/good/gx10-0.80.0-real/raw"
     printf 'apr=apr %s (0c936fc7e)\n' "$PIN_VERSION" > "$tmpdir/good/gx10-0.80.0-real/README.md"
@@ -645,7 +706,7 @@ main() {
             printf 'Usage: %s [--self-test]\n' "$0"
             ;;
         "")
-            check_receipts "evidence/receipts" "." "origin/main"
+            check_receipts "evidence/receipts" "." "origin/main" "$REDACTIONS_SHA256"
             ;;
         *)
             printf 'Unknown option: %s\n' "$1" >&2
