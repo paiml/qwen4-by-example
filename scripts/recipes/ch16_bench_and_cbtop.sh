@@ -3,7 +3,7 @@ set -euo pipefail
 
 # ANCHOR: bench_and_cbtop
 # Chapter 16 Recipe: Benchmarking (`apr bench`, `apr test llm bench`) and `cbtop` profiling.
-# Track B (Hardware Receipt-Backed on gx10; `--simulated` is strictly CLI plumbing smoke only).
+# Track B (Hardware Receipt-Backed on a GB10 box; `--simulated` is strictly CLI plumbing smoke only).
 # Usage: MODEL_SHARD=/path/to/model.gguf ./ch16_bench_and_cbtop.sh
 
 MODEL_SHARD="${MODEL_SHARD:-$HOME/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf}"

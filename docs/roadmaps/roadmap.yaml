@@ -13,13 +13,13 @@ roadmap:
       - "Run pv validate and pv lint in CI; bind all FALSIFY-Q4BE-* IDs in contract"
       - "Record gh repo edit readback receipt and verify live Pages HTTP 200 across all 18 chapters"
   - id: Q4BE-002
-    title: "PR-2: Phase 0 gx10 capability matrix + hardened ci-check-receipts.sh"
+    title: "PR-2: Phase 0 GB10 capability matrix + hardened ci-check-receipts.sh"
     status: completed
     priority: high
-    tags: ["kind:measurement", "gx10", "receipts"]
+    tags: ["kind:measurement", "gb10", "receipts"]
     acceptance_criteria:
       - "Harden scripts/ci-check-receipts.sh with bijection, origin/main immutability, strict apr 0.80.0 anchor, and verdict schema + RED --self-test cases"
-      - "Run Phase 0 capability probe on gx10-a5b5 across all 9 apr 0.80.0 verbs with & without --gpu"
+      - "Run Phase 0 capability probe on the GB10 box across all 9 apr 0.80.0 verbs with & without --gpu"
       - "Commit evidence/receipts/gx10-0.80.0-real/phase0-capability-matrix.md + SHA256SUMS"
   - id: Q4BE-003
     title: "PR-3: tests/golden.rs bijection + tempdir falsifier + contract FALSIFY-Q4BE-007"
@@ -42,10 +42,10 @@ roadmap:
     title: "PR-5: Part 2 gx10-0.80.0-real CPU receipts + CUDA NOT_RUN (#8079) + SHA256SUMS"
     status: completed
     priority: high
-    tags: ["kind:measurement", "gx10", "receipts"]
+    tags: ["kind:measurement", "gb10", "receipts"]
     acceptance_criteria:
       - "Commit licensed evidence/prompts/{prompts-5.txt,perplexity-slice.txt,qlora-tiny.jsonl} with provenance"
-      - "Execute Part 2(a-i) on gx10-a5b5 per Phase 0 matrix with systemd-run memory.peak + 1Hz smaps_rollup + PIPESTATUS exit codes"
+      - "Execute Part 2(a-i) on the GB10 box per Phase 0 matrix with systemd-run memory.peak + 1Hz smaps_rollup + PIPESTATUS exit codes"
       - "Commit full receipts + SHA256SUMS"
   - id: Q4BE-006
     title: "PR-6: Expand 18 chapters (>=400w), ch18 include tables, README + ci-check-claims"

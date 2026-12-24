@@ -265,7 +265,7 @@ entrypoints:
 
 - **Live Handbook**: [https://paiml.github.io/qwen4-by-example/](https://paiml.github.io/qwen4-by-example/)
 
-## Measured on `gx10-a5b5`
+## Measured on `gb10-host`
 
 | Verb | Verdict |
 |---|---|
