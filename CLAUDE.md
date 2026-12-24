@@ -14,7 +14,7 @@ Everything here is public: no host name, user name, home path or inner address. 
 - Output is shown only from a run whose file lies under `evidence/`, and the page names that file.
 - No run yet: write "not measured yet". Never type an output block by hand.
 - A figure keeps the program version it was measured with. The release a reader installs stands in `APR_VERSION`.
-- A new release also needs one line with its binary digest in `ci-check-receipts.sh` and one bundle under `evidence/receipts/` that names it.
+- A new release also needs one line with its binary digest in `ci-check-receipts.sh` and one bundle under `evidence/receipts/` that names it and holds its `help.txt`.
 - `ci-check-claims.sh` refuses a number written with a tokens-per-second unit in `README.md` and `book/`.
 - Never delete or move an evidence file. A redacted receipt gets its new digest and says "redacted".
 
