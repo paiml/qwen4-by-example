@@ -16,9 +16,9 @@ set -euo pipefail
 PIN_VERSION="0.80.0"
 PIN_ANCHOR_RE="^apr=apr 0\\.80\\.0 "
 PIN_APR_BIN_SHA256="7c6cc229c31c82eec1ef6627d7fa8855165e72792ecbb773e3bd6645d37c99a1"
-# One redaction per line: <old sha256> <new sha256> redacted <path>
+# One redaction per line: <old sha256, as on main when written> <new sha256> redacted <path>
 REDACTIONS="evidence/receipts/REDACTIONS"
-REDACTIONS_SHA256="cf1aaf2b51e2fe90150ac9481c0a8bfe124a9812d3fbd62af8127d261132b7a6"
+REDACTIONS_SHA256="2087db12d791dff46d350015ed6ee51a4ab77164d279cd8d97d1c3cefd85a514"
 
 safe_cleanup() {
     local dir="$1"
