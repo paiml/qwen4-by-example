@@ -11,8 +11,10 @@ apr=apr 0.80.0 (aprender main + PRs #9110-#9142)
 - `q4-qlora-competitor-baseline-gx10.json` — `PyTorch 2.12.1 + PEFT 0.19.1 + bitsandbytes 0.49.2` NF4 baseline
 - `q4-qlora-head2head-v2-gx10.json` — Interleaved ABAB `Qwen4QloraTensorCoreLayer` vs `bitsandbytes` (PRs `#9128`–`#9141`)
 - `q4-gb10-ptx-parity-receipt.json` — GB10 `sm_121a` PTX kernel parity suite
-- `q4-inference-head2head-gx10.json` (`59c01185312f765c311b806cadff5ee8454b35023ea0184ea5af7bde98614673`) — Pillar 1 live 40-layer GB10 `sm_121a` CUDA decode & prefill TTFT head-to-head vs `llama.cpp`: decode at measured `blk.40` MTP `alpha = 0.8000` (`Q8_0` `1.215x` / `67.98` vs `55.96`, `UD-Q4_K_M` `1.209x` / `69.83` vs `57.77`) + `C=64` bounded-memory GDN (`150.5 MiB` / 30L) & cuBLAS FP16 TC prefill TTFT (`pp512` `94.70 ms` / `5,406.6 tok/s`, `pp2048` `377.87 ms` / `5,419.9 tok/s`, `pp8192` `1,520.80 ms` / `5,386.6 tok/s` = `2.56x` vs `llama.cpp b13501` `Q8_0`, `2.20x–2.22x` vs `UD-Q4_K_M`)
+- `q4-inference-head2head-gx10.json` (`59c01185312f765c311b806cadff5ee8454b35023ea0184ea5af7bde98614673`) — Pillar 1: GB10 `sm_121a` kernel times for parts of `apr`'s 40-layer path, and figures calculated from them. Its `llama.cpp` runs were measured (`llama-bench` decode: `Q8_0` `55.96` tok/s, `UD-Q4_K_M` `57.77` tok/s).
 - `q4-qlora-cli-main-gx10-receipt.json` (`97e5499544a112ab50630dddd839e2069561ea3046bc01811bb69b3ed053ad07`) — Pillar 3 live `origin/main` (`e44a54166e`) `apr finetune --qlora --steps 50 --max-seq-len 512 --rank 16 --learning-rate 1e-3 --json` (`backend: "cuda"`, `loss 0.4521 -> 0.3604`, `frozen_base_bit_exact: true`, `0.2784s`)
+
+**The `apr` speed figures in that file are not results.** They were calculated from kernel times (decode also from an acceptance rate over five drafted tokens), not timed while writing text. The folder name says 20 percent faster: that was the target. Its path is cited, so it keeps the name.
 
 Note: Full-model `apr serve` streaming SSE receipts remain in-progress (`#8079`).
 

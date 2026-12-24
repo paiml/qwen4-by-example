@@ -19,7 +19,7 @@ set -euo pipefail
 CURRENT_VERSION=""
 # One redaction per line: <old sha256, as on main when written> <new sha256> redacted <path>
 REDACTIONS="evidence/receipts/REDACTIONS"
-REDACTIONS_SHA256="28c9b98330d838760d1d7f70c9d28d64ea24b509e88d489fb76c9083f271213e"
+REDACTIONS_SHA256="22f6eae8b8cc7949bbe97ed42a5bbe67de8c4a866bcaae627cebccff77d4414b"
 
 safe_cleanup() {
     local dir="$1"
