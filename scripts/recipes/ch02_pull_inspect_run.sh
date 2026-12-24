@@ -14,11 +14,11 @@ apr --version
 # 2. Inspect GGUF metadata (measured with apr 0.80.0: it materializes ~2x shard size in anonymous RAM on the GB10 box)
 apr inspect "$MODEL_SHARD" --json
 
-# 3. Deterministic greedy single-turn inference (offline, zero network)
-# Note: measured with apr 0.80.0, CUDA exits 8 (#8079) and CPU exits 5 (#9099: missing qwen4exp.ple.seed).
-apr run --no-gpu "$MODEL_SHARD" "Explain Gated DeltaNet in two sentences." \
+# 3. One question, greedy, on CPU. The chat format is typed by hand: the pinned release passes the
+#    text to this model unchanged and does not apply the model's own chat template.
+PROMPT=$'<|im_start|>system\nReasoning effort is set to off.<|im_end|>\n<|im_start|>user\nExplain Gated DeltaNet in two sentences.<|im_end|>\n<|im_start|>assistant\n<think></think>'
+apr run --no-gpu "$MODEL_SHARD" "$PROMPT" \
     --max-tokens 64 \
-    --chat \
     --temperature 0.0 \
     --offline
 # ANCHOR_END: pull_inspect_run

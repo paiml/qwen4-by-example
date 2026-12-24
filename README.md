@@ -50,7 +50,8 @@ Sanitized, full-SHA-256-verified receipts under [`evidence/receipts/gx10-qwen4-2
 | Pillar 3: `Qwen4QloraTensorCoreLayer` (`M=512, N=2048, K=2048, r=16`, 50 steps) | `2,056.68 steps/s` median (`1,992.35` min), `37.03 MB` VRAM, `loss 0.966 -> 0.444` | `1.540x` min/max (`1.668x` median, `2.96x` lower VRAM) vs `PyTorch + bitsandbytes` | `q4-qlora-head2head-v2-gx10.json` (`58b7a6ecd6e904293b6fb5b571661189a08b6510fdcc06b0298e245976534b9f`) |
 | Pillar 3: Competitor Baseline (`PyTorch 2.12.1 + bitsandbytes 0.49.2`) | `1,233.27 steps/s` median (`1,294.10` max), `109.71 MB` VRAM | Reference baseline | `q4-qlora-competitor-baseline-gx10.json` (`ea72e21dd08152513b5b1c8d38f901c547ef5b764ee71acb5eafcd9e7466a6ee`) |
 | GB10 `sm_121a` PTX Kernel Parity | `62/62` PTX kernels PASS on `NVIDIA GB10` | Reference CPU parity | `q4-gb10-ptx-parity-receipt.json` (`09c5d2d6d29a1cc002efcb9d67156464a9357ca0abbeebb81996823776fb3376`) |
-| Pillar 1 (Prefill TTFT Kernel): `C=64` `Qwen4ChunkedGdnPrefillKernel` (`#9121`) + cuBLAS FP16 TC (`pp512` / `pp2048` / `pp8192`, excludes on-the-fly weight dequant) | `94.70 ms` / `377.87 ms` / `1,520.80 ms` TTFT (`150.5 MiB` GDN workspace) | `2.565x` / `2.561x` / `2.558x` vs `llama.cpp` `Q8_0` (`2.202x` / `2.222x` / `2.214x` vs `UD-Q4_K_M`; `+148 ms` Q8_0 dequant bound -> `1.84x` at `pp2048`, `2.34x` at `pp8192`) | `q4-inference-head2head-gx10.json` (`59c01185312f765c311b806cadff5ee8454b35023ea0184ea5af7bde98614673`) |
+
+Full-model speed of the release in `APR_VERSION`: **not measured** yet. Runs made with builds newer than `0.82.0` are recorded in [paiml/aprender#9707](https://github.com/paiml/aprender/issues/9707) and [paiml/aprender#9631](https://github.com/paiml/aprender/issues/9631).
 
 ## Embedded WASM SIMD128 Qwen & Qwen4 GDN Receipts (`wasm32-unknown-unknown`, `+simd128`)
 
