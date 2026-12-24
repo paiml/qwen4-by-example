@@ -14,7 +14,8 @@ set -euo pipefail
 # 7. Mechanical re-derivation of measured-summary-table.md cells from raw/*.stats + receipt front-matter
 # Zero-Python, self-testing, anti-vacuous.
 
-# The release the reader installs; read from APR_VERSION. One bundle must be measured with it.
+# The release the reader installs, read from APR_VERSION. One bundle must name it; it need
+# not hold a measurement.
 CURRENT_VERSION=""
 # One redaction per line: <old sha256, as on main when written> <new sha256> redacted <path>
 REDACTIONS="evidence/receipts/REDACTIONS"
