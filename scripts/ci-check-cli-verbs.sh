@@ -105,6 +105,11 @@ EOF
         rc=1
     fi
 
+    if check_dir "$tmpdir/good" "$tmpdir/apr-9.9.9-release/help.txt" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: a release with no help list was accepted\n' >&2
+        rc=1
+    fi
+
     safe_cleanup "$tmpdir"
     if [ "$rc" -ne 0 ]; then
         return "$rc"
@@ -113,8 +118,6 @@ EOF
 }
 
 main() {
-    local tmphelp=""
-    local rc=0
     case "${1:-}" in
         --self-test)
             run_self_test
@@ -123,20 +126,9 @@ main() {
             printf 'Usage: %s [--self-test]\n' "$0"
             ;;
         "")
-            local catalog="evidence/receipts/gx10-0.80.0-real/apr-0.80.0-help.txt"
-            if [ -f "$catalog" ]; then
-                check_dir "book/src" "$catalog"
-                return $?
-            fi
-            if ! command -v apr >/dev/null 2>&1; then
-                printf 'FAIL: neither %s nor apr binary found\n' "$catalog" >&2
-                return 1
-            fi
-            tmphelp="$(mktemp "${TMPDIR:-/tmp}/q4be-help.XXXXXX")"
-            apr --help >"$tmphelp" 2>&1 || true
-            check_dir "book/src" "$tmphelp" || rc=$?
-            rm -f -- "${tmphelp:?}"
-            return "$rc"
+            local version=""
+            version="$(cat APR_VERSION)"
+            check_dir "book/src" "evidence/receipts/apr-${version}-release/help.txt"
             ;;
         *)
             printf 'Unknown option: %s\n' "$1" >&2
