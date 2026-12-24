@@ -11,7 +11,7 @@ During Phase 0 and Part 2 live verification on the GB10 box against the staged 2
 - `apr serve run` mmap-loaded shard 1 (`911 tensors, 70 metadata entries`).
 - When building the quantized inference model, measured with `apr 0.80.0`, `apr` invoked single-shard `load_qwen4exp_gguf` (`crates/aprender-serve/src/gguf/qwen4exp_load.rs:1170`) without multi-shard discovery.
 - Because `per_layer_token_embd.weight` resides in shard 2 (`00002-of-00002.gguf`), model construction exited cleanly with `rc=6`: `Failed to build quantized model: Operation 'load_qwen4exp_gguf' not supported: missing required tensor per_layer_token_embd.weight`.
-- Tracked upstream in [paiml/aprender#9100](https://github.com/paiml/aprender/issues/9100) (and CUDA forward itself remains tracked in [paiml/aprender#8079](https://github.com/paiml/aprender/issues/8079)).
+- Tracked upstream in [paiml/aprender#9100](https://github.com/paiml/aprender/issues/9100), since closed, with the fix already part of the release in `APR_VERSION` (and CUDA forward itself remains tracked in [paiml/aprender#8079](https://github.com/paiml/aprender/issues/8079)).
 
 ## Command
 

@@ -777,6 +777,34 @@ run_self_test() {
         rc=1
     fi
 
+    # 14. One fault at a time, starting from the good bundle of case 13
+    printf 'Receipts of apr 0.82.0.\napr=apr 0.80.0 (0c936fc7e)\n' > "$cur/README.md"
+    # shellcheck disable=SC2059
+    printf "$run_md" "$(apr_bin_sha256_of 0.82.0)" > "$cur/run.md"
+    write_bundle_sums "$cur"
+    if check_receipts "$tmpdir/cur" "" "" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: only the release in the anchor was wrong and it passed\n' >&2
+        rc=1
+    fi
+    printf 'apr=apr 0.82.0 (5073d36b5)\n' > "$cur/README.md"
+    printf 'verdict: PASS\nexit_code: 0\ndevice: cpu\n' > "$cur/run.md"
+    write_bundle_sums "$cur"
+    if check_receipts "$tmpdir/cur" "" "" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: a receipt without its apr_bin_sha256 line was accepted\n' >&2
+        rc=1
+    fi
+    # shellcheck disable=SC2059
+    printf "$run_md" "$(apr_bin_sha256_of 0.82.0)" > "$cur/run.md"
+    write_bundle_sums "$cur"
+    local next="$tmpdir/cur/apr-9.9.9"
+    mkdir -p "$next"
+    printf 'apr=apr 9.9.9 (x)\n' > "$next/README.md"
+    write_bundle_sums "$next"
+    if check_receipts "$tmpdir/cur" "" "" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: a release with no digest line in this check was accepted\n' >&2
+        rc=1
+    fi
+
     safe_cleanup "$tmpdir"
     if [ "$rc" -ne 0 ]; then
         return "$rc"
