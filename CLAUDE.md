@@ -28,6 +28,7 @@ cargo test --locked --offline
 cargo llvm-cov --locked --offline --lib --fail-under-lines 100
 find scripts -type f -name '*.sh' -exec bash -n {} +
 find scripts -type f -name '*.sh' -exec shellcheck -S error {} +
+scripts/ci-cli-pin.sh --self-test
 scripts/ci-check-deps.sh --self-test && scripts/ci-check-deps.sh
 scripts/ci-check-includes.sh --self-test && scripts/ci-check-includes.sh
 scripts/ci-check-cli-verbs.sh --self-test && scripts/ci-check-cli-verbs.sh

@@ -7,13 +7,10 @@ license = "MIT"
 description = "Sovereign Rust handbook and verified examples for Qwen4-35B-A3B with paiml/aprender"
 repository = "https://github.com/paiml/qwen4-by-example"
 
-[package.metadata.aprender]
-pin_version = "0.80.0"
-
 [dependencies]
-aprender-serve = { version = "=0.80.0", default-features = false }
-aprender-train = { version = "=0.80.0", default-features = false, features = ["realizar"] }
-aprender-train-lora = "=0.80.0"
+aprender-serve = { version = "=0.82.0", default-features = false }
+aprender-train = { version = "=0.82.0", default-features = false, features = ["realizar"] }
+aprender-train-lora = "=0.82.0"
 
 [lints.rust]
 unsafe_code = "forbid"

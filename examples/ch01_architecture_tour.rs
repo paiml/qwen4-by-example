@@ -1,7 +1,7 @@
 //! Chapter 01: Zero-Weight Qwen4-35B-A3B Architecture Tour & Seeded Fixture.
 //!
 //! Runs offline in <2s on any laptop CPU using `aprender-serve` (`realizar`)
-//! and `aprender-train` (`entrenar`) pinned to `=0.80.0`.
+//! and `aprender-train` (`entrenar`) pinned to the version in `APR_VERSION`.
 
 use entrenar::transformer::qwen4_fixture::{
     build_seeded_qwen4_transformer, qwen4_fixture_weight_checksum, QWEN4_FIXTURE_DEFAULT_SEED,

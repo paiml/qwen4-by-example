@@ -104,20 +104,21 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - uses: taiki-e/install-action@6020ccea4c571552a930a0fd64cc1df0ae84c6a3 # cargo-deny
       - name: Cache Sovereign Stack CLIs
-        id: cache-sovereign-clis
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             ~/.cargo/bin/pv
             ~/.cargo/bin/pmat
             ~/.cargo/bin/bashrs
-          key: sovereign-clis-${{ runner.os }}-pv0.80.0-pmat3.50.0-bashrs7.6.0
+          key: sovereign-clis-${{ runner.os }}-pv${{ hashFiles('APR_VERSION') }}-pmat3.50.0-bashrs7.6.0
+      # Always run: a restored cache (this one, or the Rust cache, which also keeps
+      # ~/.cargo/bin) can hold an older binary, so each version is compared.
       - name: Install Sovereign Stack CLIs (pv, pmat, bashrs)
-        if: steps.cache-sovereign-clis.outputs.cache-hit != 'true'
         run: |
-          command -v pv >/dev/null 2>&1 || cargo install aprender-contracts-cli --locked --version 0.80.0
-          command -v pmat >/dev/null 2>&1 || cargo install pmat --locked --version 3.50.0
-          command -v bashrs >/dev/null 2>&1 || cargo install bashrs --locked --version 7.6.0
+          scripts/ci-cli-pin.sh --self-test
+          scripts/ci-cli-pin.sh pv aprender-contracts-cli "$(cat APR_VERSION)"
+          scripts/ci-cli-pin.sh pmat pmat 3.50.0
+          scripts/ci-cli-pin.sh bashrs bashrs 7.6.0
       - name: Refresh advisory DB (cargo-deny)
         run: cargo deny check advisories
       - name: Validate & lint provable contracts (pv)
