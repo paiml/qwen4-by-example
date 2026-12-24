@@ -20,8 +20,9 @@ apr trace "$MODEL_SHARD" \
     --verbose \
     --json
 
-# 3. Chrome tracing timeline export (layer trace + ComputeBrick profile)
-apr run "$MODEL_SHARD" "What is 2+2?" \
+# 3. Chrome tracing timeline export (layer trace + ComputeBrick profile). Chat format typed by hand, see chapter 2.
+PROMPT=$'<|im_start|>system\nReasoning effort is set to off.<|im_end|>\n<|im_start|>user\nWhat is 2+2?<|im_end|>\n<|im_start|>assistant\n<think></think>'
+apr run "$MODEL_SHARD" "$PROMPT" \
     --max-tokens 16 \
     --trace \
     --trace-level chrome \
