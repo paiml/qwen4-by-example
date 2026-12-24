@@ -6,7 +6,7 @@ set -euo pipefail
 # Track B (Hardware Receipt-Backed on gx10 GB10 128 GB UMA).
 # Usage: MODEL_SHARD=/path/to/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf ./ch02_pull_inspect_run.sh
 
-MODEL_SHARD="${MODEL_SHARD:-/home/noah/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf}"
+MODEL_SHARD="${MODEL_SHARD:-$HOME/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf}"
 
 # 1. Verify pinned CLI version
 apr --version

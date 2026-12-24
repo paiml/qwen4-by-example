@@ -38,4 +38,4 @@ Exact stdout locked by `tests/golden/ch13.stdout` and verified on every PR by `t
 
 ## What this does NOT prove
 
-This chapter proves the analytical correctness and numerical finiteness of `entrenar::qwen4_hybrid` forward and backward kernels on small, zero-weight-download Track A fixtures in FP32 on CPU. It does **not** prove multi-epoch loss convergence, CUDA backward kernel throughput on `NVIDIA GB10`, or full-scale 35B QLoRA training on `gx10-a5b5`.
+This chapter proves the analytical correctness and numerical finiteness of `entrenar::qwen4_hybrid` forward and backward kernels on small, zero-weight-download Track A fixtures in FP32 on CPU. It does **not** prove multi-epoch loss convergence, CUDA backward kernel throughput on `NVIDIA GB10`, or full-scale 35B QLoRA training on the GB10 box.

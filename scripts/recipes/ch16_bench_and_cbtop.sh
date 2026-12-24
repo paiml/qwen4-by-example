@@ -6,7 +6,7 @@ set -euo pipefail
 # Track B (Hardware Receipt-Backed on gx10; `--simulated` is strictly CLI plumbing smoke only).
 # Usage: MODEL_SHARD=/path/to/model.gguf ./ch16_bench_and_cbtop.sh
 
-MODEL_SHARD="${MODEL_SHARD:-/home/noah/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf}"
+MODEL_SHARD="${MODEL_SHARD:-$HOME/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf}"
 
 # 1. Throughput & p50/p95/p99 latency benchmark
 apr bench "$MODEL_SHARD" --warmup 3 --iterations 5 --percentiles 50,95,99

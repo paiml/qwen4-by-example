@@ -2,7 +2,7 @@
 
 ## What it shows
 
-This chapter demonstrates the Track B operational workflow for staging `Qwen4-35B-A3B` quantized GGUF shards on `gx10-a5b5` (`Linux 6.17.0-1014-nvidia aarch64`, `NVIDIA GB10`, `119.63 GiB` usable `MemTotal` out of `128 GiB` nominal UMA), inspecting their metadata and tensor tables with `apr inspect --json` and `apr tensors --json`, and probing `apr run` under both `--gpu` and `--no-gpu` execution modes.
+This chapter demonstrates the Track B operational workflow for staging `Qwen4-35B-A3B` quantized GGUF shards on the GB10 box (`Linux 6.17.0-1014-nvidia aarch64`, `NVIDIA GB10`, `119.63 GiB` usable `MemTotal` out of `128 GiB` nominal UMA), inspecting their metadata and tensor tables with `apr inspect --json` and `apr tensors --json`, and probing `apr run` under both `--gpu` and `--no-gpu` execution modes.
 
 On a GB10 box with pinned `~/.cargo/bin/apr` (`apr 0.80.0 (0c936fc7e)`, provenance receipt `evidence/receipts/gx10-0.80.0-real/phase0-capability-matrix.md` `sha256=6fe2e546cb1fb8e07bc133578a4fb8b0185d4c9fa505ce6c1546efc5568f3bb2`), Phase 0 and Part 2 live measurements establish an exact, falsifiable capability boundary:
 
@@ -23,7 +23,7 @@ Always capture exit codes via `rc=$?` or `PIPESTATUS[0]` (never through a pipe t
 
 ## Real output
 
-Verbatim `gx10-a5b5` `apr inspect --json` header excerpt from `evidence/receipts/gx10-0.80.0/inspect-ud-q4km-shard1.json`:
+Verbatim GB10-box `apr inspect --json` header excerpt from `evidence/receipts/gx10-0.80.0/inspect-ud-q4km-shard1.json`:
 
 ```json
 {{#include ../../../evidence/receipts/gx10-0.80.0/inspect-ud-q4km-shard1.json:1:24}}
@@ -35,8 +35,8 @@ Full live UMA timing and `apr run` failure receipts are recorded in `evidence/re
 
 - Passing `--gpu` to `apr run` on `qwen4exp` fails closed with exit code `8` ([paiml/aprender#8079](https://github.com/paiml/aprender/issues/8079)); it never silently falls back to CPU.
 - Passing `--no-gpu` to `apr run` at `0.80.0` fails closed with exit code `5` (`missing qwen4exp.ple.seed`, [paiml/aprender#9099](https://github.com/paiml/aprender/issues/9099)).
-- Setting a 30-second timeout on `apr inspect` or `apr tensors` against a `22–36 GiB` shard fails with `rc=124` because `apr 0.80.0` materializes ~`2x` file size into anonymous RAM (`87–90 s` on `gx10`).
+- Setting a 30-second timeout on `apr inspect` or `apr tensors` against a `22–36 GiB` shard fails with `rc=124` because `apr 0.80.0` materializes ~`2x` file size into anonymous RAM (`87–90 s` on the GB10 box).
 
 ## What this does NOT prove
 
-This chapter proves that `apr 0.80.0` inspects and enumerates `Qwen4-35B-A3B` GGUF metadata and tensors on `gx10-a5b5` within the `119.63 GiB` UMA envelope, and proves that `apr run` fails closed with explicit diagnostics on both CUDA (`#8079`) and CPU (`#9099`). It does **not** produce generated text tokens, 5-prompt smoke completions, or decode throughput (`tok/s`) at `apr 0.80.0`.
+This chapter proves that `apr 0.80.0` inspects and enumerates `Qwen4-35B-A3B` GGUF metadata and tensors on the GB10 box within the `119.63 GiB` UMA envelope, and proves that `apr run` fails closed with explicit diagnostics on both CUDA (`#8079`) and CPU (`#9099`). It does **not** produce generated text tokens, 5-prompt smoke completions, or decode throughput (`tok/s`) at `apr 0.80.0`.

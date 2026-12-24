@@ -9,7 +9,7 @@ In `aprender =0.80.0`, `apr` exposes both an MCP server (`apr mcp`) for agent-dr
 Because every MCP integration in a Sovereign AI pipeline must be auditable and deterministic:
 1. All CLI verbs referenced in shell recipes (`scripts/recipes/*.sh`) are checked against the pinned `apr 0.80.0` surface by `scripts/ci-check-cli-verbs.sh --self-test`.
 2. Structured tool invocations should always run with `--temperature 0` (greedy decoding) and explicit `--max-tokens` ceilings so tool-call latency and output tokens remain bounded.
-3. Any live `Qwen4-35B-A3B` inference backing an MCP tool server inherits the exact `apr 0.80.0` capability boundary verified in Phase 0 (`evidence/receipts/gx10-0.80.0-real/phase0-capability-matrix.md`): metadata/tensor inspection (`apr inspect`, `apr tensors`) and QLoRA planning (`apr finetune --plan`) are live on `gx10-a5b5`, whereas live `qwen4exp` token generation and `apr serve run` currently record `FAIL` pending [paiml/aprender#8079](https://github.com/paiml/aprender/issues/8079), [paiml/aprender#9099](https://github.com/paiml/aprender/issues/9099), and [paiml/aprender#9100](https://github.com/paiml/aprender/issues/9100).
+3. Any live `Qwen4-35B-A3B` inference backing an MCP tool server inherits the exact `apr 0.80.0` capability boundary verified in Phase 0 (`evidence/receipts/gx10-0.80.0-real/phase0-capability-matrix.md`): metadata/tensor inspection (`apr inspect`, `apr tensors`) and QLoRA planning (`apr finetune --plan`) are live on the GB10 box, whereas live `qwen4exp` token generation and `apr serve run` currently record `FAIL` pending [paiml/aprender#8079](https://github.com/paiml/aprender/issues/8079), [paiml/aprender#9099](https://github.com/paiml/aprender/issues/9099), and [paiml/aprender#9100](https://github.com/paiml/aprender/issues/9100).
 
 ## Command
 
@@ -33,7 +33,7 @@ The recipe above executes cleanly under `bash -n`, `shellcheck -S error`, and `b
 SELF-TEST PASS: ci-check-cli-verbs.sh
 ```
 
-For live `gx10-a5b5` `apr` verb availability backing MCP calls, see the Phase 0 capability matrix in `evidence/receipts/gx10-0.80.0-real/phase0-capability-matrix.md` and Chapter 18.
+For live GB10-box `apr` verb availability backing MCP calls, see the Phase 0 capability matrix in `evidence/receipts/gx10-0.80.0-real/phase0-capability-matrix.md` and Chapter 18.
 
 ## Failure mode
 
