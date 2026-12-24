@@ -96,7 +96,7 @@ falsification_tests:
     test: "pv validate contracts/qwen4-by-example-v1.yaml && pv lint contracts/"
     if_fails: "Provable contract schema regresses silently"
   - id: FALSIFY-Q4BE-009
-    rule: "apr CLI verb referenced in book/src is absent from pinned apr 0.80.0 --help"
+    rule: "apr CLI verb referenced in book/src is absent from the --help of the release in APR_VERSION"
     prediction: "ci-check-cli-verbs.sh exits non-zero on unverified CLI verb"
     test: "scripts/ci-check-cli-verbs.sh --self-test && scripts/ci-check-cli-verbs.sh"
     if_fails: "Handbook documents nonexistent apr CLI commands"

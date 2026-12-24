@@ -6,7 +6,7 @@ Every claim, code snippet, golden output, hardware receipt, and rendered `mdBook
 
 1. **`.github/workflows/ci.yml`** (`permissions: contents: read` ONLY — zero `pages: write`, zero `id-token: write`, zero `concurrency: pages` leaked to PRs):
    - **`rust-and-coverage`**: `cargo fetch --locked`, `cargo deny check`, `cargo fmt --all -- --check`, `cargo clippy --locked --offline --all-targets -- -D warnings`, `cargo build --locked --offline --examples`, `cargo test --locked --offline` (including `tests/golden.rs` bijection + 1-byte tempdir falsifier), and `cargo llvm-cov --locked --offline --lib --fail-under-lines 100`.
-   - **`shell-and-book`** (`fetch-depth: 0` so `origin/main` immutability checks run): `bash -n`, `shellcheck -S error`, all seven self-testing zero-Python checkers (`ci-check-deps.sh`, `ci-check-includes.sh`, `ci-check-cli-verbs.sh`, `ci-check-receipts.sh`, `ci-check-cited-hashes.sh`, `ci-check-chapters.sh`, `ci-check-claims.sh`), and `mdbook build book`.
+   - **`shell-and-book`** (`fetch-depth: 0` so `origin/main` immutability checks run): `bash -n`, `shellcheck -S error`, every self-testing zero-Python checker `scripts/ci-check-*.sh`, and `mdbook build book`.
    - **`sovereign-stack-gates`**: `cargo deny check advisories`, `pv validate` + `pv lint` on `contracts/qwen4-by-example-v1.yaml`, `pmat comply check`, and `bashrs lint --level error`.
    - **`gate`**: required roll-up status check gating merge to `main`.
 2. **`.github/workflows/deploy-pages.yml`** (`push: branches: [main]` + `workflow_dispatch` ONLY): rebuilds `mdBook` cleanly without ever checking out PR code, writes `build-commit.txt`, and scopes `pages: write` + `id-token: write` strictly to the `deploy` job.
