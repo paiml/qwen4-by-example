@@ -9,7 +9,7 @@ In the release pinned in `APR_VERSION`, `apr` exposes both an MCP server (`apr m
 Because every MCP integration in a Sovereign AI pipeline must be auditable and deterministic:
 1. The `apr` commands named in inline code in the book pages (`book/src`) are checked against the command list of the release in `APR_VERSION` by `scripts/ci-check-cli-verbs.sh`; recipe scripts and code blocks are not checked.
 2. Structured tool invocations should always run with `--temperature 0` (greedy decoding) and explicit `--max-tokens` ceilings so tool-call latency and output tokens remain bounded.
-3. Any live `Qwen4-35B-A3B` inference backing an MCP tool server inherits the exact capability boundary measured with `apr 0.80.0` in Phase 0 (`evidence/receipts/gx10-0.80.0-real/phase0-capability-matrix.md`): metadata/tensor inspection (`apr inspect`, `apr tensors`) and QLoRA planning (`apr finetune --plan`) are live on the GB10 box, whereas live `qwen4exp` token generation and `apr serve run` currently record `FAIL` pending [paiml/aprender#8079](https://github.com/paiml/aprender/issues/8079), [paiml/aprender#9099](https://github.com/paiml/aprender/issues/9099), and [paiml/aprender#9100](https://github.com/paiml/aprender/issues/9100).
+3. Any live `Qwen4-35B-A3B` inference backing an MCP tool server is bounded by what `apr` can do with this model. Measured with `apr 0.80.0` in Phase 0 (`evidence/receipts/gx10-0.80.0-real/phase0-capability-matrix.md`): metadata/tensor inspection (`apr inspect`, `apr tensors`) and QLoRA planning (`apr finetune --plan`) ran on the GB10 box, while `qwen4exp` token generation and `apr serve run` recorded `FAIL`. With the release in `APR_VERSION` this is **not measured yet**. Its command list holds the `apr` commands the pages name (`scripts/ci-check-cli-verbs.sh`), and the fixes for [paiml/aprender#9099](https://github.com/paiml/aprender/issues/9099) and [paiml/aprender#9100](https://github.com/paiml/aprender/issues/9100), both since closed, are part of it. CUDA forward is still open in [paiml/aprender#8079](https://github.com/paiml/aprender/issues/8079).
 
 ## Command
 
@@ -38,9 +38,9 @@ For live GB10-box `apr` verb availability backing MCP calls, see the Phase 0 cap
 ## Failure mode
 
 - Passing an invalid JSON Schema or uncompiled grammar to `apr run --json-schema` fails closed with exit code `15` rather than falling back to unconstrained sampling.
-- Invoking live `qwen4exp` text generation behind an MCP tool server, measured with `apr 0.80.0`, fails closed with `rc=8` (`--gpu`, `#8079`) or `rc=5` (`--no-gpu`, `#9099`), or `rc=6` (`apr serve run`, `#9100`).
+- Invoking live `qwen4exp` text generation behind an MCP tool server, measured with `apr 0.80.0`, failed closed with `rc=8` (`--gpu`, `#8079`) or `rc=5` (`--no-gpu`, `#9099`), or `rc=6` (`apr serve run`, `#9100`).
 - A nonexistent `apr` subcommand named in inline code in a book page is caught by `scripts/ci-check-cli-verbs.sh`; one in a recipe script is not.
 
 ## What this does NOT prove
 
-This chapter proves shell/CLI hygiene of the MCP recipe and documents the fail-closed constrained-decoding contract (`exit 15`) alongside the Phase 0 capability boundary measured with `apr 0.80.0`. It does **not** prove live multi-turn MCP tool-call accuracy or end-to-end agent execution on `Qwen4-35B-A3B` weights (`FAIL`, measured with `apr 0.80.0`, pending `#8079`, `#9099`, `#9100`).
+This chapter proves shell/CLI hygiene of the MCP recipe and documents the fail-closed constrained-decoding contract (`exit 15`) alongside the Phase 0 capability boundary measured with `apr 0.80.0`. It does **not** prove live multi-turn MCP tool-call accuracy or end-to-end agent execution on `Qwen4-35B-A3B` weights (`FAIL` when measured with `apr 0.80.0`, then tracked in `#8079`, `#9099`, `#9100`).
