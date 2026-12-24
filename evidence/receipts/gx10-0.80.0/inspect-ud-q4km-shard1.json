@@ -1,5 +1,5 @@
 {
-  "file": "/home/noah/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+  "file": "<HOME-DIR>/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
   "format": "GGUF",
   "file_size": 23664328800,
   "total_params": 35896231808,

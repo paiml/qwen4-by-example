@@ -3,7 +3,7 @@
   APR Quantize — Plan
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ╭──────────────────┬───────────────────────────────────────────────────────────────────────────────────────╮
-│            Input │ /home/noah/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf │
+│            Input │ <HOME-DIR>/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf │
 │       Input size │ 22.04 GiB                                                                             │
 │           Scheme │ Q4K                                                                                   │
 │    Output format │ apr                                                                                   │
