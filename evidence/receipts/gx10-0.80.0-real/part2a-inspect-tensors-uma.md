@@ -1,14 +1,14 @@
 ---
 verdict: PASS
 exit_code: 0
-device: cpu (gx10-a5b5 UMA)
-apr_bin: /home/noah/.cargo/bin/apr
+device: cpu (gb10-host UMA)
+apr_bin: <HOME-DIR>/.cargo/bin/apr
 apr_bin_sha256: 7c6cc229c31c82eec1ef6627d7fa8855165e72792ecbb773e3bd6645d37c99a1
 apr_version: apr 0.80.0 (0c936fc7e)
-host: gx10-a5b5
+host: gb10-host
 ---
 
-# Part 2(a): Live `apr inspect` & `apr tensors` UMA Memory Profile (`gx10-a5b5`)
+# Part 2(a): Live `apr inspect` & `apr tensors` UMA Memory Profile (`gb10-host`)
 
 ## Host Memory Envelope (`raw/meminfo-before.txt`)
 
@@ -27,4 +27,4 @@ host: gx10-a5b5
 
 ## Key Systems Observation
 
-Both `apr inspect` and `apr tensors` at `apr 0.80.0` materialize ~`41.5–43.9 GiB` of anonymous RSS (roughly `2x` the `22.04 GiB` shard-1 file size) and take `83–113 s` on `gx10-a5b5`. Every sample in `raw/inspect-ud-q4km.smaps` and `raw/tensors-ud-q4km.smaps` satisfies `anon_kb <= rss_kb` (`0` violations across `333` total raw samples).
+Both `apr inspect` and `apr tensors` at `apr 0.80.0` materialize ~`41.5–43.9 GiB` of anonymous RSS (roughly `2x` the `22.04 GiB` shard-1 file size) and take `83–113 s` on `gb10-host`. Every sample in `raw/inspect-ud-q4km.smaps` and `raw/tensors-ud-q4km.smaps` satisfies `anon_kb <= rss_kb` (`0` violations across `333` total raw samples).

@@ -3,9 +3,9 @@
   APR Quantize
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ╭────────┬─────────────────────────────────────────────────────────────────────────────╮
-│  Input │ /home/noah/models/qwen4-35b-a3b/Q8_0/Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf │
+│  Input │ <HOME-DIR>/models/qwen4-35b-a3b/Q8_0/Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf │
 │ Scheme │ Q4K                                                                         │
-│ Output │ /home/noah/.cache/q4be-raw-v2/q8-to-q4k.apr                                 │
+│ Output │ <HOME-DIR>/.cache/q4be-raw-v2/q8-to-q4k.apr                                 │
 ╰────────┴─────────────────────────────────────────────────────────────────────────────╯
 
   ◉ Quantizing

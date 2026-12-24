@@ -1,16 +1,16 @@
 ---
 verdict: TIMEOUT
 exit_code: 124
-device: cpu (gx10-a5b5 UMA)
-apr_bin: /home/noah/.cargo/bin/apr
+device: cpu (gb10-host UMA)
+apr_bin: <HOME-DIR>/.cargo/bin/apr
 apr_bin_sha256: 7c6cc229c31c82eec1ef6627d7fa8855165e72792ecbb773e3bd6645d37c99a1
 apr_version: apr 0.80.0 (0c936fc7e)
-host: gx10-a5b5
+host: gb10-host
 ---
 
 # Part 2(h-2): Live `apr finetune` QLoRA Execution Probe (`TIMEOUT`, `rc=124`)
 
-- **Command**: `/home/noah/.cargo/bin/apr finetune "$Q4" --method qlora --data qlora-tiny.jsonl -o /home/noah/.cache/q4be-raw-v2/qlora-out --epochs 1`
+- **Command**: `<HOME-DIR>/.cargo/bin/apr finetune "$Q4" --method qlora --data qlora-tiny.jsonl -o <HOME-DIR>/.cache/q4be-raw-v2/qlora-out --epochs 1`
 - **Exit Code**: `124` (`verdict: TIMEOUT` under 60s smoke budget; `60.93 s` / `60,930 ms` wall time, `raw/finetune-exec.stats`)
 - **Measured Truncated-Run UMA Lower Bounds (`raw/finetune-exec.stats`, `56` samples at 1 Hz)**:
   - Observed `smaps_rollup` RSS lower bound: `19.45 GiB` (`20,395,872 kB`)

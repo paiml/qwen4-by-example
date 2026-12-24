@@ -1,16 +1,16 @@
 ---
 verdict: PASS
 exit_code: 0
-device: cpu (gx10-a5b5 UMA, static planner arithmetic)
-apr_bin: /home/noah/.cargo/bin/apr
+device: cpu (gb10-host UMA, static planner arithmetic)
+apr_bin: <HOME-DIR>/.cargo/bin/apr
 apr_bin_sha256: 7c6cc229c31c82eec1ef6627d7fa8855165e72792ecbb773e3bd6645d37c99a1
 apr_version: apr 0.80.0 (0c936fc7e)
-host: gx10-a5b5
+host: gb10-host
 ---
 
 # Part 2(h-1): `apr finetune --plan` QLoRA Static Planner (`rc=0`)
 
-- **Command**: `/home/noah/.cargo/bin/apr finetune "$Q4" --plan --method qlora --model-size 35B --vram 128`
+- **Command**: `<HOME-DIR>/.cargo/bin/apr finetune "$Q4" --plan --method qlora --model-size 35B --vram 128`
 - **Exit Code**: `0` (`verdict: PASS` — static planner arithmetic from CLI flags, does not load 35B weights)
 - **Measured Process Stats (`raw/finetune-plan.stats`)**:
   - Wall Time: `1.03 s` (`1,030 ms`)

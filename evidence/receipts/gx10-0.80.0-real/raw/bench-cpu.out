@@ -1,7 +1,7 @@
 
 === APR Benchmark ===
 
-  Model: /home/noah/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf
+  Model: <HOME-DIR>/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf
   Warmup iterations: 0
   Measurement iterations: 1
   Max tokens: 4

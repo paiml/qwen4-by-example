@@ -1,16 +1,16 @@
 ---
 verdict: PASS
 exit_code: 0
-device: gx10-a5b5 (119.63 GiB usable UMA)
-apr_bin: /home/noah/.cargo/bin/apr
+device: gb10-host (119.63 GiB usable UMA)
+apr_bin: <HOME-DIR>/.cargo/bin/apr
 apr_bin_sha256: 7c6cc229c31c82eec1ef6627d7fa8855165e72792ecbb773e3bd6645d37c99a1
 apr_version: apr 0.80.0 (0c936fc7e)
-host: gx10-a5b5
+host: gb10-host
 ---
 
-# Phase 0 Capability Matrix (`gx10-a5b5`, `apr 0.80.0`)
+# Phase 0 Capability Matrix (`gb10-host`, `apr 0.80.0`)
 
-All 8 `apr 0.80.0 (0c936fc7e)` verbs (9 probe rows including `--logprobs`) were probed directly on `gx10-a5b5` against the staged 2-shard `Qwen4-35B-A3B` GGUF files (`UD-Q4_K_M` and `Q8_0`). Verdicts use the closed enum `PASS` (`rc=0`), `FAIL` (`rc!=0`), and `TIMEOUT` (`rc=124`).
+All 8 `apr 0.80.0 (0c936fc7e)` verbs (9 probe rows including `--logprobs`) were probed directly on `gb10-host` against the staged 2-shard `Qwen4-35B-A3B` GGUF files (`UD-Q4_K_M` and `Q8_0`). Verdicts use the closed enum `PASS` (`rc=0`), `FAIL` (`rc!=0`), and `TIMEOUT` (`rc=124`).
 
 | # | Verb & Mode | Shard | Exit Code | Verdict | Observed Outcome / Tracked Issue |
 |---|---|---|---:|---|---|

@@ -1,14 +1,14 @@
 ---
 verdict: PASS
 exit_code: 0
-device: gx10-a5b5 (119.63 GiB usable UMA)
-apr_bin: /home/noah/.cargo/bin/apr
+device: gb10-host (119.63 GiB usable UMA)
+apr_bin: <HOME-DIR>/.cargo/bin/apr
 apr_bin_sha256: 7c6cc229c31c82eec1ef6627d7fa8855165e72792ecbb773e3bd6645d37c99a1
 apr_version: apr 0.80.0 (0c936fc7e)
-host: gx10-a5b5
+host: gb10-host
 ---
 
-# Measured Hardware Summary (`gx10-a5b5`, `apr 0.80.0`)
+# Measured Hardware Summary (`gb10-host`, `apr 0.80.0`)
 
 <!-- ANCHOR: gx10_measured_table -->
 | Verb / Workload | Device | Verdict | Exit Code | Wall Time | Peak / Observed RSS | Min `MemAvailable` | Receipt / Issue |

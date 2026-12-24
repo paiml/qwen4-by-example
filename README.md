@@ -15,7 +15,7 @@ entrypoints:
 Falsifiable, runnable `mdBook` handbook for running, verifying, quantizing, fine-tuning, and operating **Qwen4-35B-A3B** (hybrid `GDN` + `QSA` + `4-Stream HC` + `PLE` + `256/Top-8 MoE`) with [`paiml/aprender`](https://github.com/paiml/aprender) (`=0.80.0`).
 
 - **Live Handbook**: [https://paiml.github.io/qwen4-by-example/](https://paiml.github.io/qwen4-by-example/)
-- **Pinned CLI Binary**: `apr 0.80.0 (0c936fc7e)` (provenance receipt `evidence/receipts/gx10-0.80.0-real/phase0-capability-matrix.md`, `sha256=07c5fd2b11f246b4f223cd2909e07c0bfff1e2c00aac4250cc813bcf4de4b7d2`)
+- **Pinned CLI Binary**: `apr 0.80.0 (0c936fc7e)` (provenance receipt `evidence/receipts/gx10-0.80.0-real/phase0-capability-matrix.md`, `sha256=6fe2e546cb1fb8e07bc133578a4fb8b0185d4c9fa505ce6c1546efc5568f3bb2`)
 
 ## Measured on `gx10-a5b5` (CPU / UMA — CUDA `FAIL` `#8079`)
 

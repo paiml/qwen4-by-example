@@ -1,11 +1,11 @@
 ---
 verdict: PASS
 exit_code: 0
-device: cpu (gx10-a5b5 UMA, planner defect #9098)
-apr_bin: /home/noah/.cargo/bin/apr
+device: cpu (gb10-host UMA, planner defect #9098)
+apr_bin: <HOME-DIR>/.cargo/bin/apr
 apr_bin_sha256: 7c6cc229c31c82eec1ef6627d7fa8855165e72792ecbb773e3bd6645d37c99a1
 apr_version: apr 0.80.0 (0c936fc7e)
-host: gx10-a5b5
+host: gb10-host
 issue_url: https://github.com/paiml/aprender/issues/9098
 ---
 
