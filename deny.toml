@@ -6,9 +6,9 @@ no-default-features = false
 [advisories]
 version = 2
 ignore = [
-    { id = "RUSTSEC-2024-0436", reason = "paste: transitive via aprender-compute/wgpu, matches aprender 0.80.0 deny.toml" },
-    { id = "RUSTSEC-2026-0543", reason = "chrono: transitive via aprender 0.80.0, tracked upstream in paiml/aprender#7191" },
-    { id = "RUSTSEC-2026-0542", reason = "humantime: transitive via aprender 0.80.0, tracked upstream in paiml/aprender#7191" },
+    { id = "RUSTSEC-2024-0436", reason = "paste: transitive via aprender-compute/wgpu, matches the aprender deny.toml" },
+    { id = "RUSTSEC-2026-0543", reason = "chrono: transitive via aprender, tracked upstream in paiml/aprender#7191" },
+    { id = "RUSTSEC-2026-0542", reason = "humantime: transitive via aprender, tracked upstream in paiml/aprender#7191" },
 ]
 
 [licenses]
