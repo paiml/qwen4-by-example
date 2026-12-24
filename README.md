@@ -10,12 +10,13 @@ entrypoints:
 
 # Qwen4 by Example
 
-![Qwen4 by Example — Sovereign Rust Workflows with aprender 0.80.0](book/src/assets/hero.png)
+![Qwen4 by Example — Sovereign Rust Workflows with aprender](book/src/assets/hero.png)
 
-Falsifiable, runnable `mdBook` handbook for running, verifying, quantizing, fine-tuning, and operating **Qwen4-35B-A3B** (hybrid `GDN` + `QSA` + `4-Stream HC` + `PLE` + `256/Top-8 MoE`) with [`paiml/aprender`](https://github.com/paiml/aprender) (`=0.80.0`).
+Falsifiable, runnable `mdBook` handbook for running, verifying, quantizing, fine-tuning, and operating **Qwen4-35B-A3B** (hybrid `GDN` + `QSA` + `4-Stream HC` + `PLE` + `256/Top-8 MoE`) with [`paiml/aprender`](https://github.com/paiml/aprender) (the version in [`APR_VERSION`](APR_VERSION)).
 
 - **Live Handbook**: [https://paiml.github.io/qwen4-by-example/](https://paiml.github.io/qwen4-by-example/)
-- **Pinned CLI Binary**: `apr 0.80.0 (0c936fc7e)` (provenance receipt `evidence/receipts/gx10-0.80.0-real/phase0-capability-matrix.md`, `sha256=6fe2e546cb1fb8e07bc133578a4fb8b0185d4c9fa505ce6c1546efc5568f3bb2`)
+- **Install**: `cargo install aprender --version "$(cat APR_VERSION)"`
+- **Receipts measured with**: `apr 0.80.0 (0c936fc7e)` (provenance receipt `evidence/receipts/gx10-0.80.0-real/phase0-capability-matrix.md`, `sha256=6fe2e546cb1fb8e07bc133578a4fb8b0185d4c9fa505ce6c1546efc5568f3bb2`)
 
 ## Measured on a GB10 box (CPU / UMA — CUDA `FAIL` `#8079`)
 
@@ -105,7 +106,7 @@ Sanitized, full-SHA-256-verified multi-hardware receipts across NVIDIA RTX 4090,
 | Multi-GPU (Single Host, Xeon workstation, 2x AMD W5700X 32G) | Multi-GPU sharding (`#9180`/`#9205`/`#9212`) | Qwen4 multi-GPU inference | `NOT_RUN` | `NOT_RUN` (pending `#9226`) | `NOT_RUN` | `NOT_RUN` | `UNSUPPORTED` | `UNSUPPORTED` | `NOT_RUN` | Pending (`#9226`) |
 | Distributed GPU (Multi-Node, RTX 4090 + GB10 box, 10G LAN) | Multi-node distributed (`#9180`/`#9205`/`#9212`) | Qwen4 multi-node inference | `NOT_RUN` | `NOT_RUN` (pending `#9226`) | `NOT_RUN` | `NOT_RUN` | `NOT_RUN` | `NOT_RUN` | `NOT_RUN` | Pending (`#9226`) |
 | Apple M4 (desktop, 16GB Unified) | WGPU-Metal (F32 baseline) | `qwen2.5-coder-1.5b-instruct-q4_k_m.gguf` | `PASS` | `1.07` (`cos=0.9999`) | `86.23` (`0.0124x`) | `NOT_RUN` | `UNSUPPORTED` | `UNSUPPORTED` | `NOT_RUN` | `wgpu-apple-m4.json` (`47f0aa7db93f055d99ff7cf3d7ce8c854f33581d24f248e25123f7288d4f5059`) |
-| AMD RDNA1 W5700X (Xeon workstation, `gfx1010`) | Mesa RADV Vulkan WGPU | `qwen2.5-coder-1.5b-instruct-q4_k_m.gguf` | `PASS` | `0.34` (`cos=0.9999`) | `0.0` (not measured) | `33.53` (`0.0101x`) | `UNSUPPORTED` | `UNSUPPORTED` | `NOT_RUN` | `wgpu-amd-w5700x.json` (`49db34fe2ea1a0fc1aa491a51b3500287e751549492b9d04d3177ff6c24ebe47`) |
+| AMD RDNA1 W5700X (Xeon workstation, `gfx1010`) | Mesa RADV Vulkan WGPU | `qwen2.5-coder-1.5b-instruct-q4_k_m.gguf` | `PASS` | `0.34` (`cos=0.9999`) | not measured | `33.53` (`0.0101x`) | `UNSUPPORTED` | `UNSUPPORTED` | `NOT_RUN` | `wgpu-amd-w5700x.json` (`49db34fe2ea1a0fc1aa491a51b3500287e751549492b9d04d3177ff6c24ebe47`) |
 | AMD RDNA3 RX 7700S (laptop, NAVI33) | Mesa RADV Vulkan WGPU | `Qwen2.5-0.5B-Instruct-IQ4_XS.gguf` | `NOT_RUN` | `NOT_RUN` (`wgpu` build pending) | `114.63` (Zen4 CPU) | `NOT_RUN` | `NOT_RUN` | `UNSUPPORTED` | `NOT_RUN` | `amd-rdna3-framework16.json` (`bb3ddabed5a7356fef68746127d59a6e0c65aa8d17154a31b728091c7f74426b`) |
 | AMD ROCm (Xeon workstation / laptop) | Native ROCm HIP | Qwen inference | `NOT_RUN` | `NOT_RUN` (`libamdhip64` absent) | `NOT_RUN` | `NOT_RUN` | `UNSUPPORTED` | `UNSUPPORTED` | `NOT_RUN` | `rocm-not-run.json` (`ac31feeabc58c9d48e6e78bb82578ce21ac4330e5a80aea2e1c3369eff43c1f3`) |
 | Intel Xeon W-3245 (Cascade Lake) | CPU AVX-512 (`avx512_vnni`) | `qwen2.5-coder-1.5b-instruct-q4_k_m.gguf` | `PASS_BASELINE` | `7.9` (`126 ms` TTFT) | `7.83` (**`1.009x`**) | `NOT_RUN` | `NOT_RUN` | `UNSUPPORTED` | `NOT_RUN` | `intel-cpu-avx512.json` (`03d0e0f1ff8d4818f872363fd39012174d53fa90f4496057dde5ed045742c780`) |

@@ -1,4 +1,4 @@
-# Appendix: Qwen4-35B-A3B Hardware Receipts (GB10 box, `apr 0.80.0`)
+# Appendix: Qwen4-35B-A3B Hardware Receipts (GB10 box, measured with `apr 0.80.0`)
 
 ## What it shows
 
@@ -13,7 +13,7 @@ Every quantitative hardware claim in this handbook obeys four auditable invarian
 
 - **Single-source summary table**: The live summary table below is included directly via `{{#include}}` from `evidence/receipts/gx10-0.80.0-real/measured-summary-table.md` (hashed in `SHA256SUMS`), and `scripts/ci-check-claims.sh` diffs `README.md`'s table against it on every PR.
 - **Strict bijection & immutability**: Every file in every receipt directory under `evidence/receipts/` must appear in `SHA256SUMS`, and every non-README data file in `evidence/receipts/gx10-0.80.0/` must remain byte-for-byte identical to `origin/main`, apart from the redactions listed in `evidence/receipts/REDACTIONS`.
-- **Honest `FAIL` / `TIMEOUT` tracking**: When pinned `apr 0.80.0 (0c936fc7e)` refuses a verb or hits a multi-shard or metadata loader defect, the receipt records `verdict: FAIL` (for executed non-zero exits) or `verdict: TIMEOUT` (for `exit_code: 124`), the exact exit code captured via `rc=$?` or `PIPESTATUS[0]`, and the tracked `paiml/aprender` GitHub issue (`#8079`, `#9098`, `#9099`, `#9100`).
+- **Honest `FAIL` / `TIMEOUT` tracking**: When `apr 0.80.0 (0c936fc7e)`, the binary measured with, refuses a verb or hits a multi-shard or metadata loader defect, the receipt records `verdict: FAIL` (for executed non-zero exits) or `verdict: TIMEOUT` (for `exit_code: 124`), the exact exit code captured via `rc=$?` or `PIPESTATUS[0]`, and the tracked `paiml/aprender` GitHub issue (`#8079`, `#9098`, `#9099`, `#9100`).
 - **Usable UMA honesty**: All memory headroom numbers are measured against the GB10 box's actual kernel `MemTotal` of `125,442,992 kB` (`119.63 GiB`) rather than the nominal `128 GiB` sticker figure.
 - **Licensed evaluation inputs**: All smoke-check prompts and datasets (`evidence/prompts/prompts-5.txt`, `perplexity-slice.txt`, `qlora-tiny.jsonl`) are original MIT/CC0-1.0 PAIML Engineering text with recorded SHA-256 digests in `evidence/prompts/README.md`.
 

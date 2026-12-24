@@ -3,7 +3,7 @@ authors = ["Pragmatic AI Labs <info@paiml.com>"]
 language = "en"
 src = "src"
 title = "Qwen4 by Example — Sovereign Rust Workflows with aprender"
-description = "Falsifiable, runnable mdBook handbook for Qwen4-35B-A3B inference, verification, quantization, fine-tuning, and production operations with paiml/aprender 0.80.0"
+description = "Falsifiable, runnable mdBook handbook for Qwen4-35B-A3B inference, verification, quantization, fine-tuning, and production operations with paiml/aprender"
 
 [build]
 build-dir = "book"

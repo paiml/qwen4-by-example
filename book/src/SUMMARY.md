@@ -36,4 +36,4 @@
 
 # Appendix
 
-- [Qwen4-35B-A3B Hardware Receipts (GB10 box, apr 0.80.0)](appendix/ch18-hardware-receipts.md)
+- [Qwen4-35B-A3B Hardware Receipts (GB10 box, measured with apr 0.80.0)](appendix/ch18-hardware-receipts.md)
