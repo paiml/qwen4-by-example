@@ -10,7 +10,7 @@ fn main() {
     let kv_and_scratch: u64 = 4 * GIB;
 
     let tiers = [
-        ("gx10_gb10_128g_uma", 128 * GIB),
+        ("gb10_128g_uma", 128 * GIB),
         ("jetson_orin_nano_8g", 8 * GIB),
         ("wasm32_browser_4g", 4 * GIB),
     ];
