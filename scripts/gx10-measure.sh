@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Single-read 1 Hz /proc/<pid>/smaps_rollup + /proc/meminfo harness for gx10-a5b5.
+# Single-read 1 Hz /proc/<pid>/smaps_rollup + /proc/meminfo harness for the GB10 box.
 # Guarantees Rss and Anonymous come from the SAME atomic smaps_rollup read (Anonymous <= Rss).
 # Usage: scripts/gx10-measure.sh <name> <timeout_s> <out_dir> -- <cmd> [args...]
 

@@ -16,9 +16,9 @@ set -euo pipefail
 PIN_VERSION="0.80.0"
 PIN_ANCHOR_RE="^apr=apr 0\\.80\\.0 "
 PIN_APR_BIN_SHA256="7c6cc229c31c82eec1ef6627d7fa8855165e72792ecbb773e3bd6645d37c99a1"
-# One redaction per line: <old sha256> <new sha256> redacted <path>
+# One redaction per line: <old sha256, as on main when written> <new sha256> redacted <path>
 REDACTIONS="evidence/receipts/REDACTIONS"
-REDACTIONS_SHA256="a672b098a014b39a1cea9594d345aa546dd637fc9578f8756a550f777e4e5eb3"
+REDACTIONS_SHA256="2087db12d791dff46d350015ed6ee51a4ab77164d279cd8d97d1c3cefd85a514"
 
 safe_cleanup() {
     local dir="$1"
@@ -636,12 +636,12 @@ run_self_test() {
         git config user.email "test@paiml.com"
         git config user.name "Test"
         printf 'apr=apr %s (0c936fc7e)\n' "$PIN_VERSION" > evidence/receipts/gx10-0.80.0/README.md
-        printf 'host=gx10-a5b5\napr=apr %s (0c936fc7e)\n' "$PIN_VERSION" > evidence/receipts/gx10-0.80.0/host-and-shards.txt
+        printf 'host=gb10-host\napr=apr %s (0c936fc7e)\n' "$PIN_VERSION" > evidence/receipts/gx10-0.80.0/host-and-shards.txt
         write_bundle_sums "$tmpdir/immut/evidence/receipts/gx10-0.80.0"
         git add .
         git commit --no-verify -q -m "base"
         git update-ref refs/remotes/origin/main HEAD
-        printf 'host=gx10-a5b5\napr=apr %s (0c936fc7e)\nedited\n' "$PIN_VERSION" > evidence/receipts/gx10-0.80.0/host-and-shards.txt
+        printf 'host=gb10-host\napr=apr %s (0c936fc7e)\nedited\n' "$PIN_VERSION" > evidence/receipts/gx10-0.80.0/host-and-shards.txt
         write_bundle_sums "$tmpdir/immut/evidence/receipts/gx10-0.80.0"
     )
     if check_receipts "$tmpdir/immut/evidence/receipts" "$tmpdir/immut" "origin/main" >/dev/null 2>&1; then

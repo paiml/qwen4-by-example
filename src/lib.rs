@@ -110,20 +110,20 @@ mod tests {
     }
 
     #[test]
-    fn memory_budget_accepts_gx10_and_refuses_constrained_tiers() {
-        let gx10_uma: u64 = 128 * 1024 * 1024 * 1024;
+    fn memory_budget_accepts_gb10_and_refuses_constrained_tiers() {
+        let gb10_uma: u64 = 128 * 1024 * 1024 * 1024;
         let jetson_8g: u64 = 8 * 1024 * 1024 * 1024;
         let qwen4_ud_q4km: u64 = 42 * 1024 * 1024 * 1024;
         let kv_scratch: u64 = 4 * 1024 * 1024 * 1024;
 
-        let headroom = Qwen4Geometry::check_memory_budget(qwen4_ud_q4km, kv_scratch, gx10_uma);
-        assert_eq!(headroom, Ok(gx10_uma - qwen4_ud_q4km - kv_scratch));
+        let headroom = Qwen4Geometry::check_memory_budget(qwen4_ud_q4km, kv_scratch, gb10_uma);
+        assert_eq!(headroom, Ok(gb10_uma - qwen4_ud_q4km - kv_scratch));
         assert_eq!(
             Qwen4Geometry::check_memory_budget(qwen4_ud_q4km, kv_scratch, jetson_8g),
             Err("BUDGET-EXCEEDED")
         );
         assert_eq!(
-            Qwen4Geometry::check_memory_budget(u64::MAX, 1, gx10_uma),
+            Qwen4Geometry::check_memory_budget(u64::MAX, 1, gb10_uma),
             Err("BUDGET-OVERFLOW")
         );
     }

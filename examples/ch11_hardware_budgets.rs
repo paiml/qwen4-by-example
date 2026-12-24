@@ -6,11 +6,11 @@ use qwen4_by_example::Qwen4Geometry;
 fn main() {
     // ANCHOR: hardware_budgets
     const GIB: u64 = 1024 * 1024 * 1024;
-    let ud_q4km_weights: u64 = 33 * GIB; // gx10 verified 2-shard UD-Q4_K_M footprint
+    let ud_q4km_weights: u64 = 33 * GIB; // verified 2-shard UD-Q4_K_M footprint
     let kv_and_scratch: u64 = 4 * GIB;
 
     let tiers = [
-        ("gx10_gb10_128g_uma", 128 * GIB),
+        ("gb10_128g_uma", 128 * GIB),
         ("jetson_orin_nano_8g", 8 * GIB),
         ("wasm32_browser_4g", 4 * GIB),
     ];
