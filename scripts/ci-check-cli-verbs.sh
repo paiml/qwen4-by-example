@@ -43,7 +43,7 @@ check_dir() {
         while IFS= read -r verb; do
             [ -z "$verb" ] && continue
             checked=$((checked + 1))
-            if ! printf '%s\n' "$valid_verbs" | grep -qx "$verb"; then
+            if ! grep -qx "$verb" <<<"$valid_verbs"; then
                 printf 'FAIL: unknown apr subcommand "apr %s" in %s\n' "$verb" "$file" >&2
                 fail=1
             fi
