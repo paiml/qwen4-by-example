@@ -1,5 +1,5 @@
 {
-  "file": "/home/noah/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+  "file": "<HOME-DIR>/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
   "format_version": "GGUF v3",
   "tensor_count": 911,
   "total_size_bytes": 23653322240,
