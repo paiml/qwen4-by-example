@@ -71,7 +71,7 @@ run_self_test() {
 
     tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/q4be-pin.XXXXXX")"
 
-    for line in 'pv 0.80.0 (old)' 'pv 0.82.0-dev (x)' ''; do
+    for line in 'pv 0.80.0 (old)' 'pv 10.82.0 (x)' 'pv 0.82.0-dev (x)' ''; do
         fake_tool "$tmpdir/pv" "$line"
         if is_wanted "$tmpdir/pv" 0.82.0; then
             printf 'SELF-TEST FAIL: "%s" was taken for 0.82.0\n' "$line" >&2
@@ -89,10 +89,19 @@ run_self_test() {
         printf 'SELF-TEST FAIL: a still-old program passed after the install\n' >&2
         rc=1
     fi
-    printf '#!/bin/sh\nprintf '\''#!/bin/sh\\necho "pv 0.82.0 (new)"\\n'\'' >"%s"\n' "$tmpdir/pv" >"$tmpdir/cargo"
+    # The fake cargo records its arguments: an install without --force keeps the old binary.
+    cat >"$tmpdir/cargo" <<CARGO
+#!/bin/sh
+printf '%s\n' "\$*" >"$tmpdir/args"
+printf '#!/bin/sh\necho "pv 0.82.0 (new)"\n' >"$tmpdir/pv"
+CARGO
     chmod +x "$tmpdir/cargo"
     if ! CARGO="$tmpdir/cargo" pin "$tmpdir/pv" some-crate 0.82.0 >/dev/null 2>&1; then
         printf 'SELF-TEST FAIL: a good install was rejected\n' >&2
+        rc=1
+    fi
+    if [ "$(cat "$tmpdir/args" 2>/dev/null)" != 'install some-crate --locked --force --version 0.82.0' ]; then
+        printf 'SELF-TEST FAIL: the install did not run with --locked --force --version\n' >&2
         rc=1
     fi
     if ! CARGO=false pin "$tmpdir/pv" some-crate 0.82.0 >/dev/null 2>&1; then
