@@ -18,7 +18,7 @@ PIN_ANCHOR_RE="^apr=apr 0\\.80\\.0 "
 PIN_APR_BIN_SHA256="7c6cc229c31c82eec1ef6627d7fa8855165e72792ecbb773e3bd6645d37c99a1"
 # One redaction per line: <old sha256, as on main when written> <new sha256> redacted <path>
 REDACTIONS="evidence/receipts/REDACTIONS"
-REDACTIONS_SHA256="2087db12d791dff46d350015ed6ee51a4ab77164d279cd8d97d1c3cefd85a514"
+REDACTIONS_SHA256="28c9b98330d838760d1d7f70c9d28d64ea24b509e88d489fb76c9083f271213e"
 
 safe_cleanup() {
     local dir="$1"
