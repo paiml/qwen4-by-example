@@ -7,15 +7,15 @@ set -euo pipefail
 # 3. Immutability of gx10-0.80.0/ data files against origin/main (fail-closed if ref missing).
 #    A file may differ only by an old/new digest pair listed in evidence/receipts/REDACTIONS;
 #    every listed pair must still match, and the list must be the one pinned below.
-# 4. Strict pinned version anchor (^apr=apr 0\.80\.0 ) and exact apr_bin_sha256
+# 4. Each bundle records the release its folder names (^apr=apr X.Y.Z ) and that release's
+#    apr_bin_sha256; a bundle for the release in APR_VERSION must exist.
 # 5. Structured receipt verdict/exit-code schema for EVERY bundle dir except legacy gx10-0.80.0
 # 6. Mechanical re-derivation of raw/*.stats from raw/*.smaps + raw/*.out (anon <= rss)
 # 7. Mechanical re-derivation of measured-summary-table.md cells from raw/*.stats + receipt front-matter
 # Zero-Python, self-testing, anti-vacuous.
 
-PIN_VERSION="0.80.0"
-PIN_ANCHOR_RE="^apr=apr 0\\.80\\.0 "
-PIN_APR_BIN_SHA256="7c6cc229c31c82eec1ef6627d7fa8855165e72792ecbb773e3bd6645d37c99a1"
+# The release the reader installs; read from APR_VERSION. One bundle must be measured with it.
+CURRENT_VERSION=""
 # One redaction per line: <old sha256, as on main when written> <new sha256> redacted <path>
 REDACTIONS="evidence/receipts/REDACTIONS"
 REDACTIONS_SHA256="28c9b98330d838760d1d7f70c9d28d64ea24b509e88d489fb76c9083f271213e"
@@ -32,6 +32,28 @@ safe_cleanup() {
             printf 'REFUSED unsafe cleanup path: %s\n' "$dir" >&2
             return 1
             ;;
+    esac
+}
+
+# A bundle is held to the release in its folder name; three older ones carry none.
+version_of_bundle() {
+    local base="$1"
+    case "$base" in
+        gx10-qwen4-20pct-faster | multi-hardware-parity | embedded-wasm-simd128)
+            printf '0.80.0\n'
+            return 0
+            ;;
+    esac
+    [[ "$base" =~ -([0-9]+\.[0-9]+\.[0-9]+)(-|$) ]] || return 1
+    printf '%s\n' "${BASH_REMATCH[1]}"
+}
+
+# The apr binary each release's receipts were made with.
+apr_bin_sha256_of() {
+    case "$1" in
+        0.80.0) printf '7c6cc229c31c82eec1ef6627d7fa8855165e72792ecbb773e3bd6645d37c99a1\n' ;;
+        0.82.0) printf 'a5e1462e0444fa41cde675f4400b1c6711b8674a632008deece253846bc8dbaa\n' ;;
+        *) return 1 ;;
     esac
 }
 
@@ -96,22 +118,25 @@ verify_manifest_bijection() {
 
 verify_version_anchor() {
     local dir="$1"
+    local version="$2"
     local matched=0
+    local anchor="^apr=apr ${version//./\\.} "
 
-    if [ -f "$dir/host-and-shards.txt" ] && grep -Eq "$PIN_ANCHOR_RE" "$dir/host-and-shards.txt"; then
+    if [ -f "$dir/host-and-shards.txt" ] && grep -Eq "$anchor" "$dir/host-and-shards.txt"; then
         matched=1
     fi
-    if [ -f "$dir/README.md" ] && grep -Eq "$PIN_ANCHOR_RE" "$dir/README.md"; then
+    if [ -f "$dir/README.md" ] && grep -Eq "$anchor" "$dir/README.md"; then
         matched=1
     fi
     if [ "$matched" -ne 1 ]; then
-        printf 'FAIL: receipt bundle %s missing strict version anchor matching /%s/\n' "$dir" "$PIN_ANCHOR_RE" >&2
+        printf 'FAIL: receipt bundle %s missing strict version anchor matching /%s/\n' "$dir" "$anchor" >&2
         return 1
     fi
 }
 
 verify_verdict_schema_file() {
     local file="$1"
+    local want_sha="$2"
     local verdict=""
     local exit_code=""
     local device=""
@@ -132,7 +157,7 @@ verify_verdict_schema_file() {
             ;;
     esac
 
-    if ! printf '%s' "$exit_code" | grep -Eq '^-?[0-9]+$'; then
+    if ! grep -Eq '^-?[0-9]+$' <<<"$exit_code"; then
         printf 'FAIL: %s missing integer exit_code, got: "%s"\n' "$file" "$exit_code" >&2
         return 1
     fi
@@ -142,8 +167,8 @@ verify_verdict_schema_file() {
         return 1
     fi
 
-    if [ "$bin_sha" != "$PIN_APR_BIN_SHA256" ]; then
-        printf 'FAIL: %s apr_bin_sha256 mismatch (expected %s, got "%s")\n' "$file" "$PIN_APR_BIN_SHA256" "$bin_sha" >&2
+    if [ "$bin_sha" != "$want_sha" ]; then
+        printf 'FAIL: %s apr_bin_sha256 mismatch (expected %s, got "%s")\n' "$file" "$want_sha" "$bin_sha" >&2
         return 1
     fi
 
@@ -165,7 +190,7 @@ verify_verdict_schema_file() {
                 printf 'FAIL: %s verdict=FAIL incompatible with exit_code=0\n' "$file" >&2
                 return 1
             fi
-            if ! printf '%s' "$issue_url" | grep -Eq '^https://github\.com/'; then
+            if ! grep -Eq '^https://github\.com/' <<<"$issue_url"; then
                 printf 'FAIL: %s has verdict=FAIL without https://github.com/ issue_url\n' "$file" >&2
                 return 1
             fi
@@ -175,7 +200,7 @@ verify_verdict_schema_file() {
                 printf 'FAIL: %s verdict=NOT_RUN requires exit_code=-1, got %s\n' "$file" "$exit_code" >&2
                 return 1
             fi
-            if ! printf '%s' "$issue_url" | grep -Eq '^https://github\.com/'; then
+            if ! grep -Eq '^https://github\.com/' <<<"$issue_url"; then
                 printf 'FAIL: %s has verdict=NOT_RUN without https://github.com/ issue_url\n' "$file" >&2
                 return 1
             fi
@@ -185,6 +210,7 @@ verify_verdict_schema_file() {
 
 verify_verdict_schema_dir() {
     local dir="$1"
+    local want_sha="$2"
     local base=""
     local md=""
     local fail=0
@@ -197,7 +223,7 @@ verify_verdict_schema_dir() {
 
     while IFS= read -r md; do
         [ "$(basename "$md")" = "README.md" ] && continue
-        if ! verify_verdict_schema_file "$md"; then
+        if ! verify_verdict_schema_file "$md" "$want_sha"; then
             fail=1
         fi
     done < <(find "$dir" -maxdepth 1 -type f -name '*.md' | sort)
@@ -346,15 +372,15 @@ verify_summary_row() {
     exp_rss="$(format_mem_kb "$s_rss")"
     exp_min="$(awk -v k="$s_min" 'BEGIN { printf "%.2f GiB", k / 1048576.0 }')"
 
-    if ! printf '%s\n' "$row" | grep -Fq "| \`$r_verdict\` | \`$r_rc\` | \`$exp_sec\` |"; then
+    if ! grep -Fq "| \`$r_verdict\` | \`$r_rc\` | \`$exp_sec\` |" <<<"$row"; then
         printf 'FAIL: summary row "%s" verdict/rc/wall does not match (%s, rc=%s, %s)\n' "$row_pat" "$r_verdict" "$r_rc" "$exp_sec" >&2
         return 1
     fi
-    if ! printf '%s\n' "$row" | grep -Fq "$exp_rss"; then
+    if ! grep -Fq "$exp_rss" <<<"$row"; then
         printf 'FAIL: summary row "%s" RSS does not match derived %s\n' "$row_pat" "$exp_rss" >&2
         return 1
     fi
-    if ! printf '%s\n' "$row" | grep -Fq "\`$exp_min\`"; then
+    if ! grep -Fq "\`$exp_min\`" <<<"$row"; then
         printf 'FAIL: summary row "%s" Min MemAvailable does not match derived %s\n' "$row_pat" "$exp_min" >&2
         return 1
     fi
@@ -456,6 +482,7 @@ check_receipts() {
     local pin="${4:-}"
     local dirs=0
     local fail=0
+    local current=0 version="" bin_sha=""
     local subdir=""
     local manifest=""
 
@@ -476,17 +503,25 @@ check_receipts() {
         if ! verify_manifest_bijection "$subdir" "$manifest"; then
             fail=1
         fi
+        if ! version="$(version_of_bundle "$(basename "$subdir")")" || ! bin_sha="$(apr_bin_sha256_of "$version")"; then
+            printf 'FAIL: receipt bundle %s names no release that this check pins\n' "$subdir" >&2
+            fail=1
+            continue
+        fi
+        if [ "$version" = "$CURRENT_VERSION" ]; then
+            current=1
+        fi
         if [ ! -f "$subdir/README.md" ]; then
             printf 'FAIL: missing provenance README.md in %s\n' "$subdir" >&2
             fail=1
-        elif ! grep -Fq "$PIN_VERSION" "$subdir/README.md"; then
-            printf 'FAIL: receipt README.md in %s does not record apr %s\n' "$subdir" "$PIN_VERSION" >&2
+        elif ! grep -Fq "$version" "$subdir/README.md"; then
+            printf 'FAIL: receipt README.md in %s does not record apr %s\n' "$subdir" "$version" >&2
             fail=1
         fi
-        if ! verify_version_anchor "$subdir"; then
+        if ! verify_version_anchor "$subdir" "$version"; then
             fail=1
         fi
-        if ! verify_verdict_schema_dir "$subdir"; then
+        if ! verify_verdict_schema_dir "$subdir" "$bin_sha"; then
             fail=1
         fi
         if ! verify_raw_stats_derivation "$subdir"; then
@@ -500,6 +535,11 @@ check_receipts() {
     if [ "$dirs" -eq 0 ]; then
         printf 'FAIL: anti-vacuity — zero receipt bundle directories found in %s\n' "$root" >&2
         return 1
+    fi
+
+    if [ "$current" -ne 1 ]; then
+        printf 'FAIL: no receipt bundle for the release in APR_VERSION (%s)\n' "$CURRENT_VERSION" >&2
+        fail=1
     fi
 
     if [ -n "$base_ref" ]; then
@@ -532,6 +572,8 @@ run_self_test() {
     local rc=0
     local zero_sha="0000000000000000000000000000000000000000000000000000000000000000"
 
+    local PIN_VERSION="0.80.0" PIN_APR_BIN_SHA256="" CURRENT_VERSION="0.80.0"
+    PIN_APR_BIN_SHA256="$(apr_bin_sha256_of "$PIN_VERSION")"
     tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/q4be-rcpt.XXXXXX")"
 
     # 1. Anti-vacuity: empty receipts dir rejected
@@ -690,6 +732,50 @@ run_self_test() {
         rc=1
     fi
 
+    # 12. No bundle for the release in APR_VERSION, or a release with no pinned binary
+    CURRENT_VERSION="0.82.0"
+    if check_receipts "$tmpdir/good" "" "" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: no bundle for the release in APR_VERSION was accepted\n' >&2
+        rc=1
+    fi
+    CURRENT_VERSION="9.9.9"
+    mkdir -p "$tmpdir/unpinned/apr-9.9.9"
+    printf 'apr=apr 9.9.9 (x)\n' > "$tmpdir/unpinned/apr-9.9.9/README.md"
+    write_bundle_sums "$tmpdir/unpinned/apr-9.9.9"
+    if check_receipts "$tmpdir/unpinned" "" "" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: a release with no pinned binary was accepted\n' >&2
+        rc=1
+    fi
+
+    # 13. A new bundle is held to its folder's release and that release's binary
+    local cur="$tmpdir/cur/apr-0.82.0"
+    local run_md='verdict: PASS\nexit_code: 0\ndevice: cpu\napr_bin_sha256: %s\n'
+    CURRENT_VERSION="0.82.0"
+    mkdir -p "$cur"
+    printf 'apr=apr 0.82.0 (5073d36b5)\n' > "$cur/README.md"
+    # shellcheck disable=SC2059
+    printf "$run_md" "$(apr_bin_sha256_of 0.82.0)" > "$cur/run.md"
+    write_bundle_sums "$cur"
+    if ! check_receipts "$tmpdir/cur" "" "" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: a bundle of the current release was rejected\n' >&2
+        rc=1
+    fi
+    # shellcheck disable=SC2059
+    printf "$run_md" "$PIN_APR_BIN_SHA256" > "$cur/run.md"
+    write_bundle_sums "$cur"
+    if check_receipts "$tmpdir/cur" "" "" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: the binary of another release was accepted\n' >&2
+        rc=1
+    fi
+    printf 'apr=apr %s (0c936fc7e)\n' "$PIN_VERSION" > "$cur/README.md"
+    # shellcheck disable=SC2059
+    printf "$run_md" "$(apr_bin_sha256_of 0.82.0)" > "$cur/run.md"
+    write_bundle_sums "$cur"
+    if check_receipts "$tmpdir/cur" "" "" >/dev/null 2>&1; then
+        printf 'SELF-TEST FAIL: an anchor naming another release than the folder was accepted\n' >&2
+        rc=1
+    fi
+
     safe_cleanup "$tmpdir"
     if [ "$rc" -ne 0 ]; then
         return "$rc"
@@ -706,6 +792,7 @@ main() {
             printf 'Usage: %s [--self-test]\n' "$0"
             ;;
         "")
+            CURRENT_VERSION="$(cat APR_VERSION)"
             check_receipts "evidence/receipts" "." "origin/main" "$REDACTIONS_SHA256"
             ;;
         *)
