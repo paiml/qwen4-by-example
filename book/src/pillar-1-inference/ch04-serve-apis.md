@@ -2,11 +2,11 @@
 
 ## What it shows
 
-This chapter documents the HTTP serving architecture of `apr serve run` (OpenAI-compatible `/v1/chat/completions`, `/health`, and Prometheus `/metrics` endpoints) and records the exact live probe outcome on `gx10-a5b5` at pinned `apr 0.80.0 (0c936fc7e)`.
+This chapter documents the HTTP serving architecture of `apr serve run` (OpenAI-compatible `/v1/chat/completions`, `/health`, and Prometheus `/metrics` endpoints) and records the exact live probe outcome on the GB10 box at pinned `apr 0.80.0 (0c936fc7e)`.
 
 In production deployments, `apr serve run` binds a local or LAN TCP listener (`--host 127.0.0.1 --port 8080`), memory-maps the target GGUF checkpoint, validates all required architecture tensors before opening the HTTP listener, and exposes readiness via `/health` so load balancers and CI smoke harnesses never send traffic to a partially loaded model.
 
-During Phase 0 and Part 2 live verification on `gx10-a5b5` against the staged 2-shard `Qwen4-35B-A3B` `UD-Q4_K_M` checkpoint (`evidence/receipts/gx10-0.80.0-real/part2f-serve-run.md`), both `--gpu` and `--no-gpu` invocations of `apr serve run` failed closed during model construction (`verdict: FAIL`, `rc=6`):
+During Phase 0 and Part 2 live verification on the GB10 box against the staged 2-shard `Qwen4-35B-A3B` `UD-Q4_K_M` checkpoint (`evidence/receipts/gx10-0.80.0-real/part2f-serve-run.md`), both `--gpu` and `--no-gpu` invocations of `apr serve run` failed closed during model construction (`verdict: FAIL`, `rc=6`):
 
 - `apr serve run` mmap-loaded shard 1 (`911 tensors, 70 metadata entries`).
 - When building the quantized inference model, `apr 0.80.0` invoked single-shard `load_qwen4exp_gguf` (`crates/aprender-serve/src/gguf/qwen4exp_load.rs:1170`) without multi-shard discovery.
@@ -21,20 +21,20 @@ Verified Track B serving recipe (`scripts/recipes/ch04_serve_apis.sh`):
 {{#include ../../../scripts/recipes/ch04_serve_apis.sh:serve_apis}}
 ```
 
-Exact Phase 0 / Part 2 `gx10-a5b5` probe commands (both CPU and GPU modes):
+Exact Phase 0 / Part 2 GB10-box probe commands (both CPU and GPU modes):
 
 ```bash
-/home/noah/.cargo/bin/apr serve run /home/noah/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --no-gpu --port 18082
-/home/noah/.cargo/bin/apr serve run /home/noah/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --gpu --port 18081
+~/.cargo/bin/apr serve run ~/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --no-gpu --port 18082
+~/.cargo/bin/apr serve run ~/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --gpu --port 18081
 ```
 
 ## Real output
 
-Verbatim `gx10-a5b5` failure receipt (`verdict: FAIL`, `exit_code: 6`, `evidence/receipts/gx10-0.80.0-real/part2f-serve-run.md`):
+Verbatim GB10-box failure receipt (`verdict: FAIL`, `exit_code: 6`, `evidence/receipts/gx10-0.80.0-real/part2f-serve-run.md`):
 
 ```text
 === APR Serve ===
-Model: /home/noah/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf
+Model: <HOME-DIR>/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf
 Binding: 127.0.0.1:18082
 Detected format: GGUF
 Loading GGUF model (mmap)...

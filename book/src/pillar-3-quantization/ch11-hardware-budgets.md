@@ -1,10 +1,10 @@
-# Chapter 11: Hardware Budgets (`16 GB` Laptop vs `24 GB` GPU vs `128 GB` `gx10` UMA)
+# Chapter 11: Hardware Budgets (`16 GB` Laptop vs `24 GB` GPU vs `128 GB` GB10 UMA)
 
 ## What it shows
 
-Deploying a `35.9B`-parameter sparse MoE model safely requires honest memory budgeting against **usable** physical RAM rather than marketing sticker numbers. A common trap on unified memory (UMA) accelerators like `NVIDIA GB10` (`gx10-a5b5`) is budgeting against the nominal `128 GiB` hardware specification while ignoring kernel reservations, display-server allocations, and full-load anonymous RSS amplification.
+Deploying a `35.9B`-parameter sparse MoE model safely requires honest memory budgeting against **usable** physical RAM rather than marketing sticker numbers. A common trap on unified memory (UMA) accelerators like `NVIDIA GB10` is budgeting against the nominal `128 GiB` hardware specification while ignoring kernel reservations, display-server allocations, and full-load anonymous RSS amplification.
 
-On `gx10-a5b5`, the committed `/proc/meminfo` snapshot (`evidence/receipts/gx10-0.80.0-real/raw/meminfo-before.txt`) and atomic 1 Hz `smaps_rollup` logs (`raw/*.stats`, `raw/*.smaps`, `0` violations of `anon_kb <= rss_kb` across `333` samples) establish ground truth:
+On the GB10 box, the committed `/proc/meminfo` snapshot (`evidence/receipts/gx10-0.80.0-real/raw/meminfo-before.txt`) and atomic 1 Hz `smaps_rollup` logs (`raw/*.stats`, `raw/*.smaps`, `0` violations of `anon_kb <= rss_kb` across `333` samples) establish ground truth:
 
 - **Nominal hardware UMA**: `128 GiB`
 - **Actual kernel `MemTotal`**: `125,442,992 kB` (`119.63 GiB`) — `8.37 GiB` below nominal before any user process starts.
@@ -14,7 +14,7 @@ On `gx10-a5b5`, the committed `/proc/meminfo` snapshot (`evidence/receipts/gx10-
   - `apr tensors "$Q4" --limit 20 --json` (`22.04 GiB` shard 1): peaked at **`41.52 GiB` RSS / `41.52 GiB` anonymous** (`min_mem_avail = 27.08 GiB`, `raw/tensors-ud-q4km.stats`).
   - `apr quantize "$Q8" --scheme q4k` (`35.61 GiB` shard 1, 180s truncated timeout): reached **`>= 19.46 GiB` RSS / anonymous** as a **lower bound from a truncated run** (`min_mem_avail = 48.59 GiB`, `raw/quantize-exec-q8.stats`).
 
-Note the deliberate contrast between Track A and Track B: `examples/ch11_hardware_budgets.rs` exercises the library's static `check_memory_budget` helper (`src/lib.rs`) against the nominal `128 GiB`, `8 GiB`, and `4 GiB` fixture tiers (reporting `headroom_gib=91` on `128 GiB`), whereas Track B on `gx10-a5b5` accounts for both the `119.63 GiB` usable `MemTotal` ceiling and the ~`2x` anonymous RSS amplification observed in `apr 0.80.0`. Constrained `16 GB` laptops or `24 GB` discrete GPUs cannot hold the full `33 GB` `UD-Q4_K_M` or `56 GB` `Q8_0` weights in RAM and must use Track A zero-weight fixtures.
+Note the deliberate contrast between Track A and Track B: `examples/ch11_hardware_budgets.rs` exercises the library's static `check_memory_budget` helper (`src/lib.rs`) against the nominal `128 GiB`, `8 GiB`, and `4 GiB` fixture tiers (reporting `headroom_gib=91` on `128 GiB`), whereas Track B on the GB10 box accounts for both the `119.63 GiB` usable `MemTotal` ceiling and the ~`2x` anonymous RSS amplification observed in `apr 0.80.0`. Constrained `16 GB` laptops or `24 GB` discrete GPUs cannot hold the full `33 GB` `UD-Q4_K_M` or `56 GB` `Q8_0` weights in RAM and must use Track A zero-weight fixtures.
 
 ## Command
 
@@ -38,7 +38,7 @@ Track A golden output (`tests/golden/ch11.stdout`):
 {{#include ../../../tests/golden/ch11.stdout}}
 ```
 
-Live `gx10-a5b5` `systemd-run` + atomic 1 Hz `smaps_rollup` memory receipts and raw logs are committed in `evidence/receipts/gx10-0.80.0-real/part2a-inspect-tensors-uma.md`, `part2i-quantize-exec-q8.md`, and `raw/`.
+Live GB10-box `systemd-run` + atomic 1 Hz `smaps_rollup` memory receipts and raw logs are committed in `evidence/receipts/gx10-0.80.0-real/part2a-inspect-tensors-uma.md`, `part2i-quantize-exec-q8.md`, and `raw/`.
 
 ## Failure mode
 
@@ -47,4 +47,4 @@ Live `gx10-a5b5` `systemd-run` + atomic 1 Hz `smaps_rollup` memory receipts and 
 
 ## What this does NOT prove
 
-This chapter proves static tier refusal math (`BUDGET-EXCEEDED` in `src/lib.rs`) on nominal `128 / 8 / 4 GiB` fixture tiers and commits auditable `gx10-a5b5` UMA memory peaks for `apr inspect` (`43.91 GiB`) and `apr tensors` (`41.52 GiB`) plus a truncated-run lower bound (`>= 19.46 GiB`) for `apr quantize`. It does **not** prove peak UMA memory during live 2-shard 35B token generation or multi-turn long-context KV cache expansion (`FAIL` at `apr 0.80.0` due to [paiml/aprender#8079](https://github.com/paiml/aprender/issues/8079) and [paiml/aprender#9099](https://github.com/paiml/aprender/issues/9099)).
+This chapter proves static tier refusal math (`BUDGET-EXCEEDED` in `src/lib.rs`) on nominal `128 / 8 / 4 GiB` fixture tiers and commits auditable GB10-box UMA memory peaks for `apr inspect` (`43.91 GiB`) and `apr tensors` (`41.52 GiB`) plus a truncated-run lower bound (`>= 19.46 GiB`) for `apr quantize`. It does **not** prove peak UMA memory during live 2-shard 35B token generation or multi-turn long-context KV cache expansion (`FAIL` at `apr 0.80.0` due to [paiml/aprender#8079](https://github.com/paiml/aprender/issues/8079) and [paiml/aprender#9099](https://github.com/paiml/aprender/issues/9099)).

@@ -4,7 +4,7 @@
 
 **Sovereign Rust Workflows for Qwen4-35B-A3B with [`paiml/aprender`](https://github.com/paiml/aprender) (`0.80.0`).**
 
-> Every Rust example in this book is compiled, executed, and verified in hermetic CI (`cargo test --locked --offline` + `100%` library coverage + `pv` contracts + `pmat comply`). Every hardware number is included directly from committed `gx10` (`NVIDIA GB10`, 128 GB UMA) receipts.
+> Every Rust example in this book is compiled, executed, and verified in hermetic CI (`cargo test --locked --offline` + `100%` library coverage + `pv` contracts + `pmat comply`). Every hardware number is included directly from committed GB10-box (`NVIDIA GB10`, 128 GB UMA) receipts.
 
 ## Sovereign Stack Quality Gates
 

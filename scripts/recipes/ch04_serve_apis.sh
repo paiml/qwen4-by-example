@@ -5,7 +5,7 @@ set -euo pipefail
 # Chapter 04 Recipe: Capacity plan and serve OpenAI + Ollama APIs with `apr 0.80.0`.
 # Usage: MODEL_SHARD=/path/to/model.gguf ./ch04_serve_apis.sh
 
-MODEL_SHARD="${MODEL_SHARD:-/home/noah/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf}"
+MODEL_SHARD="${MODEL_SHARD:-$HOME/models/qwen4-35b-a3b/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf}"
 PORT="${PORT:-8080}"
 
 # 1. Pre-flight capacity plan (header-only inspection)

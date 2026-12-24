@@ -1,4 +1,4 @@
-# Appendix: Qwen4-35B-A3B Hardware Receipts (`gx10`, `apr 0.80.0`)
+# Appendix: Qwen4-35B-A3B Hardware Receipts (GB10 box, `apr 0.80.0`)
 
 ## What it shows
 
@@ -14,7 +14,7 @@ Every quantitative hardware claim in this handbook obeys four auditable invarian
 - **Single-source summary table**: The live summary table below is included directly via `{{#include}}` from `evidence/receipts/gx10-0.80.0-real/measured-summary-table.md` (hashed in `SHA256SUMS`), and `scripts/ci-check-claims.sh` diffs `README.md`'s table against it on every PR.
 - **Strict bijection & immutability**: Every file in every receipt directory under `evidence/receipts/` must appear in `SHA256SUMS`, and every non-README data file in `evidence/receipts/gx10-0.80.0/` must remain byte-for-byte identical to `origin/main`, apart from the redactions listed in `evidence/receipts/REDACTIONS`.
 - **Honest `FAIL` / `TIMEOUT` tracking**: When pinned `apr 0.80.0 (0c936fc7e)` refuses a verb or hits a multi-shard or metadata loader defect, the receipt records `verdict: FAIL` (for executed non-zero exits) or `verdict: TIMEOUT` (for `exit_code: 124`), the exact exit code captured via `rc=$?` or `PIPESTATUS[0]`, and the tracked `paiml/aprender` GitHub issue (`#8079`, `#9098`, `#9099`, `#9100`).
-- **Usable UMA honesty**: All memory headroom numbers are measured against `gx10-a5b5`'s actual kernel `MemTotal` of `125,442,992 kB` (`119.63 GiB`) rather than the nominal `128 GiB` sticker figure.
+- **Usable UMA honesty**: All memory headroom numbers are measured against the GB10 box's actual kernel `MemTotal` of `125,442,992 kB` (`119.63 GiB`) rather than the nominal `128 GiB` sticker figure.
 - **Licensed evaluation inputs**: All smoke-check prompts and datasets (`evidence/prompts/prompts-5.txt`, `perplexity-slice.txt`, `qlora-tiny.jsonl`) are original MIT/CC0-1.0 PAIML Engineering text with recorded SHA-256 digests in `evidence/prompts/README.md`.
 
 ## Command
@@ -32,7 +32,7 @@ scripts/ci-check-claims.sh
 
 ## Real output
 
-### Live `gx10-a5b5` Measured & `FAIL` / `TIMEOUT` Summary (`evidence/receipts/gx10-0.80.0-real/measured-summary-table.md`)
+### Live GB10-box Measured & `FAIL` / `TIMEOUT` Summary (`evidence/receipts/gx10-0.80.0-real/measured-summary-table.md`)
 
 {{#include ../../../evidence/receipts/gx10-0.80.0-real/measured-summary-table.md:gx10_measured_table}}
 
@@ -56,7 +56,7 @@ scripts/ci-check-claims.sh
 {{#include ../../../evidence/receipts/gx10-0.80.0-real/SHA256SUMS}}
 ```
 
-`evidence/receipts/gx10-qwen4-20pct-faster/SHA256SUMS` (Pillar 2 CLI Verbs & Pillar 3 QLoRA `gx10-gb10-128g` PASS receipts; Pillar 1 full-model inference / serving remains `NOT_RUN` pending `#8079`):
+`evidence/receipts/gx10-qwen4-20pct-faster/SHA256SUMS` (Pillar 2 CLI Verbs & Pillar 3 QLoRA GB10-box PASS receipts; Pillar 1 full-model inference / serving remains `NOT_RUN` pending `#8079`):
 
 ```text
 {{#include ../../../evidence/receipts/gx10-qwen4-20pct-faster/SHA256SUMS}}
@@ -68,7 +68,7 @@ scripts/ci-check-claims.sh
 {{#include ../../../evidence/receipts/embedded-wasm-simd128/SHA256SUMS}}
 ```
 
-`evidence/receipts/multi-hardware-parity/SHA256SUMS` (Multi-Hardware Parity receipts across NVIDIA RTX 4090 CUDA Graph, Hybrid GPU/CPU baselines, Apple M4 WGPU-Metal, AMD RDNA1 W5700X & RDNA3 RX 7700S `framework16`, ROCm `NOT_RUN`, and Intel Xeon AVX-512):
+`evidence/receipts/multi-hardware-parity/SHA256SUMS` (Multi-Hardware Parity receipts across NVIDIA RTX 4090 CUDA Graph, Hybrid GPU/CPU baselines, Apple M4 WGPU-Metal, AMD RDNA1 W5700X & RDNA3 RX 7700S laptop, ROCm `NOT_RUN`, and Intel Xeon AVX-512):
 
 ```text
 {{#include ../../../evidence/receipts/multi-hardware-parity/SHA256SUMS}}
@@ -88,4 +88,4 @@ scripts/ci-check-claims.sh
 
 ## What this does NOT prove
 
-This appendix proves **internal consistency** (unsigned in-repo `SHA256SUMS` digest matching, strict bijection, and `origin/main` immutability for legacy data files) and verbatim reproduction of raw `gx10-a5b5` sampler logs and CLI outputs at `apr 0.80.0 (0c936fc7e)`. Unsigned in-repo hashes do **not** establish third-party cryptographic provenance, and this appendix does **not** prove CUDA execution (`#8079`), live CPU text generation (`#9099`), multi-shard `eval`/`serve`/`bench` (`#9100`), or completed `Q8_0 -> Q4K` conversion (`#9098`), all of which are explicitly marked `FAIL` or `TIMEOUT`.
+This appendix proves **internal consistency** (unsigned in-repo `SHA256SUMS` digest matching, strict bijection, and `origin/main` immutability for legacy data files) and verbatim reproduction of raw GB10-box sampler logs and CLI outputs at `apr 0.80.0 (0c936fc7e)`. Unsigned in-repo hashes do **not** establish third-party cryptographic provenance, and this appendix does **not** prove CUDA execution (`#8079`), live CPU text generation (`#9099`), multi-shard `eval`/`serve`/`bench` (`#9100`), or completed `Q8_0 -> Q4K` conversion (`#9098`), all of which are explicitly marked `FAIL` or `TIMEOUT`.

@@ -9,9 +9,9 @@ Unlike uniform dense transformers where every layer exposes identical `q_proj`/`
 1. **Base frozen weights**: ~`17.50 GB` in 4-bit QLoRA representation for a 35B model.
 2. **Trainable LoRA adapter weights**: `419.4M` parameters (`1.20%` of 35B at `rank=256`, `alpha=64.0`), occupying `0.84 GB` in FP16/BF16.
 3. **Optimizer states (AdamW 8-bit / paged FP32)**: `3.36 GB` for momentum and variance buffers on trainable parameters only.
-4. **Activations & gradient checkpointing**: `13.42 GB`, yielding a total planned memory budget of **`35.12 GB`** (`32.71 GiB`, ~`27.4%` of `128.0 GB` nominal UMA / `27.3%` of `gx10-a5b5`'s `119.63 GiB` usable `MemTotal`).
+4. **Activations & gradient checkpointing**: `13.42 GB`, yielding a total planned memory budget of **`35.12 GB`** (`32.71 GiB`, ~`27.4%` of `128.0 GB` nominal UMA / `27.3%` of the GB10 box's `119.63 GiB` usable `MemTotal`).
 
-Track A (`examples/ch12_lora_planning.rs`) computes these adapter counts offline in milliseconds, while Track B verifies the exact `apr finetune --plan` static planner CLI output on `gx10-a5b5` (`verdict: PASS`, `exit_code: 0`, `1.03 s` wall time, `3.14 MiB` RSS, `evidence/receipts/gx10-0.80.0-real/part2h-finetune-plan.md`).
+Track A (`examples/ch12_lora_planning.rs`) computes these adapter counts offline in milliseconds, while Track B verifies the exact `apr finetune --plan` static planner CLI output on the GB10 box (`verdict: PASS`, `exit_code: 0`, `1.03 s` wall time, `3.14 MiB` RSS, `evidence/receipts/gx10-0.80.0-real/part2h-finetune-plan.md`).
 
 ## Command
 
@@ -35,7 +35,7 @@ Track A golden output (`tests/golden/ch12.stdout`):
 {{#include ../../../tests/golden/ch12.stdout}}
 ```
 
-Track B `gx10-a5b5` `apr finetune --plan --method qlora --model-size 35B --vram 128` receipt (`evidence/receipts/gx10-0.80.0/finetune-plan-35b-qlora-128g.txt`):
+Track B GB10-box `apr finetune --plan --method qlora --model-size 35B --vram 128` receipt (`evidence/receipts/gx10-0.80.0/finetune-plan-35b-qlora-128g.txt`):
 
 ```text
 {{#include ../../../evidence/receipts/gx10-0.80.0/finetune-plan-35b-qlora-128g.txt:1:24}}
@@ -45,8 +45,8 @@ Track B `gx10-a5b5` `apr finetune --plan --method qlora --model-size 35B --vram 
 
 - Requesting a LoRA rank `r = 0` or negative/non-positive `lora_alpha` is rejected immediately by `entrenar_lora::qwen4_lora` and `apr finetune`.
 - Supplying a `--vram` budget smaller than the planned `35.12 GB` QLoRA requirement causes `apr finetune --plan` to report an explicit fit failure rather than starting a doomed training run.
-- Confusing nominal `128.0 GB` VRAM with `gx10-a5b5`'s actual `119.63 GiB` usable `MemTotal` can hide ~`8.4 GiB` of kernel/OS overhead.
+- Confusing nominal `128.0 GB` VRAM with the GB10 box's actual `119.63 GiB` usable `MemTotal` can hide ~`8.4 GiB` of kernel/OS overhead.
 
 ## What this does NOT prove
 
-This chapter proves closed-form QLoRA parameter math in `entrenar_lora` and verifies `apr finetune --plan` static planner execution (`1.03 s`, `rc=0`) on `gx10-a5b5`. It does **not** prove convergence of live gradient descent or completed epoch training on the 35B weights (live non-plan `apr finetune` timed out at `60 s` during single-shard load; see Chapter 14 and `part2h-finetune-exec.md`).
+This chapter proves closed-form QLoRA parameter math in `entrenar_lora` and verifies `apr finetune --plan` static planner execution (`1.03 s`, `rc=0`) on the GB10 box. It does **not** prove convergence of live gradient descent or completed epoch training on the 35B weights (live non-plan `apr finetune` timed out at `60 s` during single-shard load; see Chapter 14 and `part2h-finetune-exec.md`).

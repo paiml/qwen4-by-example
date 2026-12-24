@@ -56,4 +56,4 @@ PASS: verified 2 hardware receipt bundle(s) in evidence/receipts
 
 ## What this does NOT prove
 
-This chapter proves hermetic static, unit, coverage, golden-stdout, contract, and receipt-integrity enforcement in GitHub Actions `ubuntu-latest` CI. It does **not** run live `35B` GGUF inference on GitHub-hosted runners (which lack both the `33–56 GB` shards and `NVIDIA GB10` hardware); live hardware truth is anchored exclusively by SHA-256 verified Track B receipts from `gx10-a5b5`.
+This chapter proves hermetic static, unit, coverage, golden-stdout, contract, and receipt-integrity enforcement in GitHub Actions `ubuntu-latest` CI. It does **not** run live `35B` GGUF inference on GitHub-hosted runners (which lack both the `33–56 GB` shards and `NVIDIA GB10` hardware); live hardware truth is anchored exclusively by SHA-256 verified Track B receipts from the GB10 box.
