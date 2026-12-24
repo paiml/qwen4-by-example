@@ -1,8 +1,8 @@
 # Qwen4 by Example
 
-![Qwen4 by Example — Sovereign Rust Workflows with aprender 0.80.0](assets/hero.png)
+![Qwen4 by Example — Sovereign Rust Workflows with aprender](assets/hero.png)
 
-**Sovereign Rust Workflows for Qwen4-35B-A3B with [`paiml/aprender`](https://github.com/paiml/aprender) (`0.80.0`).**
+**Sovereign Rust Workflows for Qwen4-35B-A3B with [`paiml/aprender`](https://github.com/paiml/aprender) (`{{#include ../../APR_VERSION}}`).**
 
 > Every Rust example in this book is compiled, executed, and verified in hermetic CI (`cargo test --locked --offline` + `100%` library coverage + `pv` contracts + `pmat comply`). Every hardware number is included directly from committed GB10-box (`NVIDIA GB10`, 128 GB UMA) receipts.
 

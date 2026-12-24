@@ -4,7 +4,7 @@
 
 Honest performance engineering forbids derived, simulated, or single-run cherry-picked throughput numbers. Under the Sovereign Stack profiling mandate, any throughput benchmark (`apr bench`, spec gate `H12`) or BrickProfiler trace (`cbtop`) must record:
 
-1. **Exact hardware and binary identity**: host (a GB10 box), kernel, `MemTotal` (`119.63 GiB`), `apr` binary absolute path (`~/.cargo/bin/apr`), version (`apr 0.80.0 (0c936fc7e)`), and `apr_bin_sha256` recorded in `evidence/receipts/gx10-0.80.0-real/phase0-capability-matrix.md` (`6fe2e546cb1fb8e07bc133578a4fb8b0185d4c9fa505ce6c1546efc5568f3bb2`).
+1. **Exact hardware and binary identity**: host (a GB10 box), kernel, `MemTotal` (`119.63 GiB`), `apr` binary absolute path (`~/.cargo/bin/apr`), version (measured with `apr 0.80.0 (0c936fc7e)`), and `apr_bin_sha256` recorded in `evidence/receipts/gx10-0.80.0-real/phase0-capability-matrix.md` (`6fe2e546cb1fb8e07bc133578a4fb8b0185d4c9fa505ce6c1546efc5568f3bb2`).
 2. **Cache state & distribution**: cold vs warm page cache, per-run timeout (`300 s`), and `min` / `median` / `max` latency percentiles (`--percentiles 50,95,99`).
 3. **Real per-brick timings only**: `cbtop --headless` requires `--model-path` and errors out rather than falling back to simulated metrics.
 
@@ -48,10 +48,10 @@ error: Validation failed: Failed to create MoE model: Operation 'load_qwen4exp_g
 
 ## Failure mode
 
-- Running `apr bench --no-gpu` on shard 1 of 2-shard `Qwen4-35B-A3B` at `apr 0.80.0` fails closed with `rc=5` ([paiml/aprender#9100](https://github.com/paiml/aprender/issues/9100)).
-- Running `apr bench` without `--no-gpu` has no CUDA `qwen4exp` forward pass at `apr 0.80.0` ([paiml/aprender#8079](https://github.com/paiml/aprender/issues/8079)).
+- Running `apr bench --no-gpu` on shard 1 of 2-shard `Qwen4-35B-A3B`, measured with `apr 0.80.0`, fails closed with `rc=5` ([paiml/aprender#9100](https://github.com/paiml/aprender/issues/9100)).
+- Running `apr bench` without `--no-gpu` has no CUDA `qwen4exp` forward pass, measured with `apr 0.80.0` ([paiml/aprender#8079](https://github.com/paiml/aprender/issues/8079)).
 - Reporting estimated or derived `tok/s` numbers when `apr bench` did not complete is rejected by `scripts/ci-check-claims.sh`.
 
 ## What this does NOT prove
 
-This chapter proves that `apr bench` fails closed on incomplete single-shard `qwen4exp` inputs and documents the measurement protocol (timeouts, percentiles, `smaps_rollup`, `PIPESTATUS[0]`). It does **not** report a measured `tok/s` decode or prefill throughput for `Qwen4-35B-A3B` on the GB10 box at `apr 0.80.0`, because both CPU (`#9099`, `#9100`) and CUDA (`#8079`) execution currently record `FAIL`.
+This chapter proves that `apr bench` fails closed on incomplete single-shard `qwen4exp` inputs and documents the measurement protocol (timeouts, percentiles, `smaps_rollup`, `PIPESTATUS[0]`). It does **not** report a measured `tok/s` decode or prefill throughput for `Qwen4-35B-A3B` on the GB10 box, measured with `apr 0.80.0`, because both CPU (`#9099`, `#9100`) and CUDA (`#8079`) execution currently record `FAIL`.
