@@ -41,11 +41,11 @@ executed on Node.js v22.13.1 (V8 WASM SIMD128).
   - `qwen-wasm-kv-attn-before.json` / `qwen-wasm-kv-attn.json` — Qwen4 GQA (`16H/4KV/128D`) KV-cache attention `c512` (`3.35x`), `c2048` (`2.91x`), and `dot+axpy` (`5.59x` bit-identical, `max_abs_err = 1.66e-8`)
   - `qwen-wasm-bookend-before.json` / `qwen-wasm-bookend-after.json` — bookend kernels (`BF16` dot `49.37x`, `BF16->F32` `12.35x`, `F16->F32` `2.67x`, `argmax` `V=151,936`/`248,320` `1.65x`, all bit-identical)
   - `qwen4-wasm-token-e2e-before.json` / `qwen4-wasm-token-e2e-O3.json` / `qwen4-wasm-token-e2e-Oz.json` — full token-in -> token-out Qwen4 hybrid E2E decode exercising all 11 WASM PRs (`5.18x` at `-O3`, `5.15x` at `-Oz` with `-21.6 KB` smaller raw `.wasm`, `0 B` RAM overhead)
-  - `gx10-arm64-qwen4-e2e-{before,O3,Oz}.json` — real ARM64 silicon (`gx10-a5b5`, NVIDIA GB10 Cortex-X925/A725, `aarch64` Node v22.13.1 V8 WASM SIMD128 -> NEON): `8.36x` full E2E speedup at `-O3` (`60.46 ms` -> `7.24 ms`, `3.31 MB` RAM), `3.72x` at `-Oz`
+  - `gx10-arm64-qwen4-e2e-{before,O3,Oz}.json` — real ARM64 silicon (`gb10-host`, NVIDIA GB10 Cortex-X925/A725, `aarch64` Node v22.13.1 V8 WASM SIMD128 -> NEON): `8.36x` full E2E speedup at `-O3` (`60.46 ms` -> `7.24 ms`, `3.31 MB` RAM), `3.72x` at `-Oz`
   - `gx10-arm64-bookend-{before,after}.json` — real ARM64 GB10 bookends (`BF16` dot `12.69x`, `BF16->F32` `5.26x`, vocab `argmax` `V=151,936`/`248,320` `3.69x`, all bit-identical)
   - `gx10-arm64-kv-attn-{before,after}.json` — real ARM64 GB10 GQA KV-cache attention (`c512` `3.28x` / `18.11 GOPS`, `c2048` `2.64x` / `11.42 GOPS`, `dot+axpy` `5.46x` bit-identical)
   - `qwen-wasm-prefill-gemm4-x86.json` / `gx10-arm64-prefill-gemm4.json` — 4-token batched prefill `Q4_K`/`Q8_0` GEMM (`1.315x` `Q4_K pp64`, `1.306x` `Q8_0 pp256` / `23.57 GOPS` on ARM64 GB10 NEON over SIMD128 `dot1`, bit-identical)
-  - `mini-m4-qwen4-e2e-{before,O3,Oz}.json` — Apple Silicon M4 (`mini`, `arm64` Node v22.13.1 V8 WASM SIMD128 -> Apple NEON): `4.81x` full E2E speedup at `-O3` (`4.90 ms`, `0.1531 ms/tok`, `3.31 MB` RAM) and `4.76x` at `-Oz` (`4.95 ms`)
+  - `mini-m4-qwen4-e2e-{before,O3,Oz}.json` — Apple Silicon M4 (`arm64` Node v22.13.1 V8 WASM SIMD128 -> Apple NEON): `4.81x` full E2E speedup at `-O3` (`4.90 ms`, `0.1531 ms/tok`, `3.31 MB` RAM) and `4.76x` at `-Oz` (`4.95 ms`)
   - `mini-m4-bookend-{before,after}.json` — Apple M4 bookends (`argmax` `V=248,320` `12.99x` / `17.23 GB/s`, `BF16` dot `39.21x` / `22.50 GOPS`, `BF16->F32` `10.06x`, `F16->F32` `2.31x`, all bit-identical)
   - `mini-m4-kv-attn-{before,after}.json` — Apple M4 GQA KV-cache attention (`c512` `3.02x` / `20.32 GOPS`, `c2048` `3.05x` / `19.92 GOPS`, `dot+axpy` `5.55x` bit-identical)
   - `mini-m4-prefill-gemm4.json` — Apple M4 4-token batched prefill (`Q8_0 pp256` `1.192x` / `31.87 GOPS` over SIMD128 `dot1`, bit-identical)
@@ -65,3 +65,5 @@ executed on Node.js v22.13.1 (V8 WASM SIMD128).
     - `qwen-wasm-q6k-matvec4-x86.json` / `mini-m4-q6k-matvec4.json` / `gx10-arm64-q6k-matvec4.json` / `jetson-q6k-matvec4.json` / `jetson-q6k-matvec4-power.json` — 4-arch 4-row decode GEMV `Q6_K × f32` with hoisted `d` & shared `act` loads (`#9247`, `1.201x` / `18.01 GOPS` M4, `1.200x` / `10.57 GOPS` x86_64, `1.187x` / `16.04 GOPS` GB10, `1.095x` / `2.98 GOPS` Jetson @ `7.631 W` `tegrastats`)
     - `qwen-wasm-q5k-matvec4-x86.json` / `mini-m4-q5k-matvec4.json` / `gx10-arm64-q5k-matvec4.json` / `jetson-q5k-matvec4.json` / `jetson-q5k-matvec4-power.json` — 4-arch 4-row decode GEMV `Q5_K × f32` with hoisted meta & shared `act` + sums (`#9278`, `1.241x` / `15.49 GOPS` M4, `1.220x` / `13.92 GOPS` GB10, `1.192x` / `2.51 GOPS` Jetson @ `7.376 W` `tegrastats`, `1.171x` / `8.30 GOPS` x86_64)
   - Ready-to-run zero-Python telemetry harness: `scripts/run-jetson-wasm-power.sh` (`--self-test` verified).
+
+**Redacted** (2026-12-24): machine names read by kind; file names are unchanged.
