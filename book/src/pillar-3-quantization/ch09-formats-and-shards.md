@@ -46,4 +46,4 @@ Track B GB10-box Per-Layer Embedding tensor row from `evidence/receipts/gx10-0.8
 
 ## What this does NOT prove
 
-This chapter proves library-level multi-shard discovery and `PLE` tensor contract rules in `aprender-serve =0.80.0` and documents the shard-2 placement of `per_layer_token_embd.weight` on the GB10 box. It does **not** prove end-to-end multi-shard `.apr` conversion or multi-shard CLI inference (blocked, measured with `apr 0.80.0`, by [paiml/aprender#9100](https://github.com/paiml/aprender/issues/9100) and [paiml/aprender#9099](https://github.com/paiml/aprender/issues/9099)).
+This chapter proves library-level multi-shard discovery and `PLE` tensor contract rules in the `aprender-serve` release pinned in `APR_VERSION` and documents the shard-2 placement of `per_layer_token_embd.weight` on the GB10 box. It does **not** prove end-to-end multi-shard `.apr` conversion or multi-shard CLI inference (blocked, measured with `apr 0.80.0`, by [paiml/aprender#9100](https://github.com/paiml/aprender/issues/9100) and [paiml/aprender#9099](https://github.com/paiml/aprender/issues/9099)).
