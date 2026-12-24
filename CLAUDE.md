@@ -7,7 +7,7 @@ Everything here is public: no host name, user name, home path or inner address. 
 - `book/src/` the chapters; `ci-check-chapters.sh` requires the same five sections in each
 - `examples/ch*.rs` offline examples on zero-weight fixtures; their output is pinned in `tests/golden/`
 - `scripts/recipes/` the commands for chapters that need the real model; the pages include them
-- `evidence/` receipts of real runs, every bundle with a `SHA256SUMS`
+- `evidence/` receipts of real runs; each bundle under `evidence/receipts/` has a `SHA256SUMS`
 - `contracts/` two provable contracts, checked with `pv`
 
 ## What a page may claim
@@ -19,15 +19,29 @@ Everything here is public: no host name, user name, home path or inner address. 
 
 ## Checks before a pull request
 ```text
+cargo fetch --locked
+cargo deny check
 cargo fmt --all -- --check
 cargo clippy --locked --offline --all-targets -- -D warnings
-cargo build --locked --offline --examples && cargo test --locked --offline
+cargo build --locked --offline --examples
+cargo test --locked --offline
 cargo llvm-cov --locked --offline --lib --fail-under-lines 100
-cargo deny check
-bash scripts/ci-check-<name>.sh --self-test && bash scripts/ci-check-<name>.sh   # all eight
+find scripts -type f -name '*.sh' -exec bash -n {} +
+find scripts -type f -name '*.sh' -exec shellcheck -S error {} +
+scripts/ci-check-deps.sh --self-test && scripts/ci-check-deps.sh
+scripts/ci-check-includes.sh --self-test && scripts/ci-check-includes.sh
+scripts/ci-check-cli-verbs.sh --self-test && scripts/ci-check-cli-verbs.sh
+scripts/ci-check-receipts.sh --self-test && scripts/ci-check-receipts.sh
+scripts/ci-check-cited-hashes.sh --self-test && scripts/ci-check-cited-hashes.sh
+scripts/ci-check-chapters.sh --self-test && scripts/ci-check-chapters.sh
+scripts/ci-check-claims.sh --self-test && scripts/ci-check-claims.sh
+scripts/ci-check-readme-structure.sh --self-test && scripts/ci-check-readme-structure.sh
 mdbook build book
-pv lint contracts/ && pmat comply check
-bashrs lint --level error <each script under scripts/>
+pv validate contracts/qwen4-by-example-v1.yaml
+pv validate contracts/qwen4-by-example-readme-v1.yaml
+pv lint contracts/
+pmat comply check --checks CB-060,CB-302,CB-1204,CB-1324,CB-2131,CB-2132,CB-2133,CB-2135,CB-2136,CB-2145
+find scripts -type f -name '*.sh' -exec bashrs lint --level error {} +
 ```
 
 ## Git and search
