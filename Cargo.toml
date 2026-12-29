@@ -8,9 +8,9 @@ description = "Sovereign Rust handbook and verified examples for Qwen4-35B-A3B w
 repository = "https://github.com/paiml/qwen4-by-example"
 
 [dependencies]
-aprender-serve = { version = "=0.82.0", default-features = false }
-aprender-train = { version = "=0.82.0", default-features = false, features = ["realizar"] }
-aprender-train-lora = "=0.82.0"
+aprender-serve = { version = "=0.83.0", default-features = false }
+aprender-train = { version = "=0.83.0", default-features = false, features = ["realizar"] }
+aprender-train-lora = "=0.83.0"
 
 [lints.rust]
 unsafe_code = "forbid"

@@ -54,6 +54,7 @@ apr_bin_sha256_of() {
     case "$1" in
         0.80.0) printf '7c6cc229c31c82eec1ef6627d7fa8855165e72792ecbb773e3bd6645d37c99a1\n' ;;
         0.82.0) printf 'a5e1462e0444fa41cde675f4400b1c6711b8674a632008deece253846bc8dbaa\n' ;;
+        0.83.0) printf 'fac9095ad9a914208cb0f117a57a4d8c4ba16677937562546f34adfe208beeb0\n' ;;
         *) return 1 ;;
     esac
 }
